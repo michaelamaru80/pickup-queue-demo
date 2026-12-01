@@ -500,34 +500,53 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
               <div aria-hidden="true" onClick="{{closeWalk}}" style="position: fixed; inset: 0; z-index: 35"></div>
             </sc-if>
             <div style="position: relative; z-index: 36">
-              <x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="md" icon-leading="{{ic.UserPlus01}}" aria-haspopup="dialog" aria-expanded="{{walkOpen}}" on-press="{{toggleWalk}}">Check in a student</x-import>
+              <x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="md" icon-leading="{{ic.UserPlus01}}" aria-haspopup="dialog" aria-expanded="{{walkOpen}}" on-press="{{toggleWalk}}">Check in</x-import>
               <sc-if value="{{walkOpen}}" hint-placeholder-val="{{false}}">
-                <div role="dialog" aria-label="Check in a student" style="position: absolute; top: calc(100% + 8px); left: 0; width: 400px; padding: 16px; box-sizing: border-box; background: var(--color-bg-primary); border: 1px solid var(--color-border-secondary); border-radius: 12px; box-shadow: 0 12px 16px -4px rgba(10,13,18,0.08), 0 4px 6px -2px rgba(10,13,18,0.03); display: flex; flex-direction: column; gap: 8px">
-                  <label for="walk-q" class="text-sm font-medium" style="color: var(--color-text-secondary)">Students with packages ready</label>
-                  <input id="walk-q" value="{{walkQ}}" onChange="{{onWalkQ}}" autocomplete="off" placeholder="Search name or student ID" style="height: 40px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--color-border-primary); border-radius: 8px; background: var(--color-bg-primary); box-shadow: 0 1px 2px rgba(10,13,18,0.05); font: inherit; font-size: 14px; color: var(--color-text-primary)">
-                  <div style="display: flex; flex-direction: column; max-height: 280px; overflow-y: auto; margin-top: 4px">
-                    <sc-for list="{{walkList}}" as="w" hint-placeholder-count="4">
-                      <div style="display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--color-border-secondary)">
-                        <x-import component-from-global-scope="UntitledUI.Avatar" size="sm" src="{{w.photo}}" initials="{{w.initials}}" alt="{{w.name}}"></x-import>
-                        <div style="flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0">
-                          <span class="text-sm font-semibold" style="color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{w.name}}</span>
-                          <span class="text-xs" style="color: var(--color-text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ID {{w.sid}} · {{w.pkLabel}} · Shelf {{w.shelf}}</span>
-                        </div>
-                        <sc-if value="{{w.ready}}" hint-placeholder-val="{{true}}">
-                          <x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="sm" on-press="{{w.checkIn}}">Check in</x-import>
-                        </sc-if>
-                        <sc-if value="{{w.inLine}}" hint-placeholder-val="{{false}}">
-                          <x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="gray" size="md">{{w.lineLabel}}</x-import>
-                        </sc-if>
-                      </div>
+                <div role="dialog" aria-label="Check in" style="position: absolute; top: calc(100% + 8px); left: 0; width: 400px; padding: 16px; box-sizing: border-box; background: var(--color-bg-primary); border: 1px solid var(--color-border-secondary); border-radius: 12px; box-shadow: 0 12px 16px -4px rgba(10,13,18,0.08), 0 4px 6px -2px rgba(10,13,18,0.03); display: flex; flex-direction: column; gap: 8px">
+                  <div role="tablist" aria-label="Who is checking in" style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 8px; background: var(--color-bg-secondary); border: 1px solid var(--color-border-secondary)">
+                    <sc-for list="{{walkTabs}}" as="t" hint-placeholder-count="2">
+                      <button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.go}}" class="text-sm font-semibold" style="height: 32px; border: 0; border-radius: 6px; font: inherit; cursor: pointer; background: {{t.bg}}; color: {{t.fg}}; box-shadow: {{t.sh}}">{{t.label}}</button>
                     </sc-for>
-                    <sc-if value="{{walkHint}}" hint-placeholder-val="{{true}}">
-                      <span class="text-sm" style="padding: 12px 2px; border-top: 1px solid var(--color-border-secondary); color: var(--color-text-tertiary)">Type a name or student ID to find students with packages ready.</span>
-                    </sc-if>
-                    <sc-if value="{{noWalk}}" hint-placeholder-val="{{false}}">
-                      <span class="text-sm" style="padding: 12px 2px; border-top: 1px solid var(--color-border-secondary); color: var(--color-text-tertiary)">{{noWalkText}}</span>
-                    </sc-if>
                   </div>
+                  <sc-if value="{{walkStudent}}" hint-placeholder-val="{{true}}">
+                  <label for="walk-q" class="text-sm font-medium" style="color: var(--color-text-secondary)">Students with packages ready</label>
+                    <input id="walk-q" value="{{walkQ}}" onChange="{{onWalkQ}}" autocomplete="off" placeholder="Search name or student ID" style="height: 40px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--color-border-primary); border-radius: 8px; background: var(--color-bg-primary); box-shadow: 0 1px 2px rgba(10,13,18,0.05); font: inherit; font-size: 14px; color: var(--color-text-primary)">
+                    <div style="display: flex; flex-direction: column; max-height: 280px; overflow-y: auto; margin-top: 4px">
+                      <sc-for list="{{walkList}}" as="w" hint-placeholder-count="4">
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--color-border-secondary)">
+                          <x-import component-from-global-scope="UntitledUI.Avatar" size="sm" src="{{w.photo}}" initials="{{w.initials}}" alt="{{w.name}}"></x-import>
+                          <div style="flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0">
+                            <span class="text-sm font-semibold" style="color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{w.name}}</span>
+                            <span class="text-xs" style="color: var(--color-text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ID {{w.sid}} · {{w.pkLabel}} · Shelf {{w.shelf}}</span>
+                          </div>
+                          <sc-if value="{{w.ready}}" hint-placeholder-val="{{true}}">
+                            <x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="sm" on-press="{{w.checkIn}}">Check in</x-import>
+                          </sc-if>
+                          <sc-if value="{{w.inLine}}" hint-placeholder-val="{{false}}">
+                            <x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="gray" size="md">{{w.lineLabel}}</x-import>
+                          </sc-if>
+                        </div>
+                      </sc-for>
+                      <sc-if value="{{walkHint}}" hint-placeholder-val="{{true}}">
+                        <span class="text-sm" style="padding: 12px 2px; border-top: 1px solid var(--color-border-secondary); color: var(--color-text-tertiary)">Type a name or student ID to find students with packages ready.</span>
+                      </sc-if>
+                      <sc-if value="{{noWalk}}" hint-placeholder-val="{{false}}">
+                        <span class="text-sm" style="padding: 12px 2px; border-top: 1px solid var(--color-border-secondary); color: var(--color-text-tertiary)">{{noWalkText}}</span>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{walkGuest}}" hint-placeholder-val="{{false}}">
+                    <span class="text-sm" style="color: var(--color-text-tertiary)">For someone picking up who isn’t a student, like a parent. Use the email the student added them with, or scan the QR code from their pickup email on the window scanner.</span>
+                    <x-import component-from-global-scope="UntitledUI.Input" size="md" type="email" label="Email" placeholder="name@example.com" value="{{walkEmail}}" on-change="{{onWalkEmail}}" is-invalid="{{walkGBad}}" hint="{{walkGHint}}"></x-import>
+                    <span style="display: flex; justify-content: flex-end"><x-import component-from-global-scope="UntitledUI.Button" color="primary" size="sm" is-disabled="{{walkGOff}}" on-press="{{walkGuestIn}}">Check in guest</x-import></span>
+                    <!-- Prototype only: test emails (quiet dev-tools row, like the kiosk). Never product UI. -->
+                    <div class="proto-trigger" aria-label="Prototype test emails" style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 11px; color: #535862; opacity: 0.55">
+                      <span>Prototype test emails:</span>
+                      <sc-for list="{{walkTests}}" as="t" hint-placeholder-count="3">
+                        <button type="button" class="proto-trigger" title="{{t.tip}}" onClick="{{t.go}}" style="padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer">{{t.label}}</button>
+                      </sc-for>
+                    </div>
+                  </sc-if>
                 </div>
               </sc-if>
             </div>
@@ -698,7 +717,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
           </span>
           <span class="text-md font-semibold" style="color: var(--color-text-primary); overflow-wrap: anywhere">{{dr.name}}</span>
           <!-- Codes the operator checks against the card, on one line. Guests have none: they show a photo ID. -->
-          <sc-if value="{{gd.guest}}" hint-placeholder-val="{{false}}"><span class="text-xs" style="color: var(--color-text-tertiary)">Check a photo ID</span></sc-if>
+          <sc-if value="{{gd.guest}}" hint-placeholder-val="{{false}}"><span class="text-xs" style="color: var(--color-text-tertiary); overflow-wrap: anywhere">{{gd.email}}</span><span class="text-xs" style="color: var(--color-text-tertiary)">Check a photo ID</span></sc-if>
           <sc-if value="{{gd.notGuest}}" hint-placeholder-val="{{true}}">
             <span class="text-xs" style="color: var(--color-text-tertiary); font-variant-numeric: tabular-nums">Student ID <span style="font-weight: 600; color: var(--color-text-secondary)">{{dr.sid}}</span></span>
             <span class="text-xs" style="color: var(--color-text-tertiary); font-variant-numeric: tabular-nums">Mail code <span style="font-weight: 600; color: var(--color-text-secondary)">{{dr.mail}}</span></span>
@@ -716,56 +735,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
       <!-- Body -->
       <div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px; display: flex; flex-direction: column; gap: 24px">
 
-        <!-- Guest: the operator finds who they're picking up for. Only students who added the guest in the app can be added. Several students allowed. -->
-        <sc-if value="{{gd.guest}}" hint-placeholder-val="{{false}}">
-          <section aria-labelledby="dr-guest" style="display: flex; flex-direction: column; gap: 12px">
-            <!-- Before anyone is added: heading, search and results. After: the package groups below show who's added (× on each group), and search collapses to a link. -->
-            <sc-if value="{{gd.showSearch}}" hint-placeholder-val="{{true}}">
-            <div>
-              <h3 id="dr-guest" class="text-sm font-semibold" style="margin: 0; color: var(--color-text-primary)">Who is {{gd.first}} picking up for?</h3>
-              <p class="text-xs" style="margin: 2px 0 0; color: var(--color-text-tertiary)">Search the student they name. Only students who added {{gd.first}} in the app can be added.</p>
-            </div>
-            <div style="position: relative">
-              <label for="dr-gq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search students</label>
-              <span aria-hidden="true" style="position: absolute; left: 12px; top: 10px; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.SearchLg" class="size-5"></x-import></span>
-              <input id="dr-gq" value="{{gd.q}}" onChange="{{gd.onQ}}" autocomplete="off" placeholder="Student name or ID" style="width: 100%; height: 40px; padding: 0 12px 0 40px; box-sizing: border-box; border: 1px solid var(--color-border-primary); border-radius: 8px; font: inherit; font-size: 16px; color: var(--color-text-primary); background: var(--color-bg-primary); box-shadow: 0 1px 2px rgba(10,13,18,0.05); outline: none">
-            </div>
-            <sc-for list="{{gd.results}}" as="g" hint-placeholder-count="2">
-              <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--color-border-secondary); border-radius: 8px">
-                <span style="display: flex; opacity: {{g.op}}"><x-import component-from-global-scope="UntitledUI.Avatar" size="sm" src="{{g.photo}}" initials="{{g.initials}}" alt="{{g.name}}"></x-import></span>
-                <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; opacity: {{g.op}}"><span class="text-sm font-semibold" style="color: var(--color-text-primary)">{{g.name}}</span><span class="text-xs" style="color: var(--color-text-tertiary)">{{g.sub}}</span></span>
-                <sc-if value="{{g.added}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.BadgeWithIcon" type="pill-color" color="success" size="sm" icon-leading="{{ic.CheckCircle}}">Added</x-import></sc-if><sc-if value="{{g.added}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Tooltip" title="{{g.removeLabel}}" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset6}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="tertiary" size="sm" icon="{{ic.XClose}}" aria-label="{{g.removeLabel}}" on-press="{{g.remove}}"></x-import></x-import></sc-if>
-                <sc-if value="{{g.canAdd}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="UntitledUI.Button" color="secondary" size="sm" icon-leading="{{ic.Plus}}" on-press="{{g.add}}" aria-label="Add {{g.name}}">Add</x-import></sc-if>
-              </div>
-            </sc-for>
-            <sc-if value="{{gd.hasMore}}" hint-placeholder-val="{{false}}">
-              <span class="text-xs" style="color: var(--color-text-tertiary)">{{gd.moreText}}</span>
-            </sc-if>
-            <sc-if value="{{gd.noMatch}}" hint-placeholder-val="{{false}}">
-              <span class="text-sm" style="color: var(--color-text-tertiary)">No students match “{{gd.q}}”.</span>
-            </sc-if>
-            </sc-if>
-            <sc-if value="{{gd.showAddLink}}" hint-placeholder-val="{{false}}">
-              <span style="display: flex"><x-import component-from-global-scope="UntitledUI.Button" color="link-color" size="sm" icon-leading="{{ic.Plus}}" on-press="{{gd.openAdd}}">Add another student</x-import></span>
-            </sc-if>
-            <sc-if value="{{gd.blocked}}" hint-placeholder-val="{{false}}">
-              <div role="status" class="text-sm" style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--color-border-secondary); background: var(--color-bg-secondary); color: var(--color-text-secondary)">
-                <span style="display: flex; flex: 0 0 auto; padding-top: 2px; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.InfoCircle" class="size-4"></x-import></span>
-                <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; color: var(--color-text-primary)">{{gd.blockTitle}}</span><span>{{gd.blockText}}</span></span>
-              </div>
-            </sc-if>
-            <sc-if value="{{gd.canRemove}}" hint-placeholder-val="{{false}}">
-              <span style="display: flex"><x-import component-from-global-scope="UntitledUI.Button" color="secondary-destructive" size="sm" icon-leading="{{ic.Trash01}}" on-press="{{gd.remove}}">Remove from queue</x-import></span>
-            </sc-if>
-            <!-- Prototype only: test names for the guest search (same quiet dev-tools row as the phone app). Never product UI. -->
-            <div class="proto-trigger" aria-label="Prototype test names" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 4px; color: #535862; opacity: 0.55">
-              <span>Test names:</span>
-              <sc-for list="{{gd.tests}}" as="t" hint-placeholder-count="3">
-                <button type="button" class="proto-trigger" onClick="{{t.go}}" style="padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer">{{t.label}}</button>
-              </sc-for>
-            </div>
-          </section>
-        </sc-if>
+        <!-- Guests arrive matched by email (the students who added them in the app), so there's no find-a-student step. -->
 
         <!-- Items -->
         <section aria-labelledby="dr-items" style="display: {{gd.restDisp}}; flex-direction: column; gap: 12px">
@@ -796,8 +766,8 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
                   <div style="font-weight: 600">Prototype only</div>
                   <button type="button" role="menuitem" class="uu-btn" style="display: flex; align-items: center; width: 100%; height: 26px; padding: 0 8px; border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer" onClick="{{dr.simScan}}">Scan next package</button>
                   <button type="button" role="menuitem" class="uu-btn" style="display: flex; align-items: center; width: 100%; height: 26px; padding: 0 8px; border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer" onClick="{{dr.simWrong}}">Scan wrong package</button>
-                  <button type="button" role="menuitem" class="uu-btn" style="display: flex; align-items: center; width: 100%; height: 26px; padding: 0 8px; border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer" onClick="{{dr.simOwnId}}">This student scans their ID</button>
-                  <button type="button" role="menuitem" class="uu-btn" style="display: flex; align-items: center; width: 100%; height: 26px; padding: 0 8px; border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer" onClick="{{dr.simOtherId}}">Another student scans their ID</button>
+                  <button type="button" role="menuitem" class="uu-btn" style="display: flex; align-items: center; width: 100%; height: 26px; padding: 0 8px; border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer" onClick="{{dr.simOwnId}}">{{dr.simOwnLabel}}</button>
+                  <button type="button" role="menuitem" class="uu-btn" style="display: flex; align-items: center; width: 100%; height: 26px; padding: 0 8px; border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer" onClick="{{dr.simOtherId}}">{{dr.simOtherLabel}}</button>
                 </div>
               </sc-if>
             </div>
@@ -880,7 +850,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--color-border-secondary); background: var(--color-bg-secondary)">
               <span style="display: flex; flex: 0 0 auto; color: var(--color-fg-success-primary)"><x-import component-from-global-scope="UntitledUI.Icons.CheckVerified01" class="size-5"></x-import></span>
               <span style="display: flex; flex-direction: column; gap: 2px">
-                <span class="text-sm font-semibold" style="color: var(--color-text-primary)">ID confirmed</span>
+                <span class="text-sm font-semibold" style="color: var(--color-text-primary)">{{gd.okTitle}}</span>
                 <span class="text-sm" style="color: var(--color-text-tertiary)">{{dr.idScanText}}</span>
               </span>
             </div>
@@ -888,7 +858,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
           <!-- Ready: two equal choices. A scan counts even if Scan student ID wasn't chosen. -->
           <sc-if value="{{dr.sigChoose}}" hint-placeholder-val="{{true}}">
             <div style="display: flex; flex-direction: column; gap: 8px">
-              <!-- Guests have no student ID card, so Scan student ID is hidden and signing is the only option. -->
+              <!-- Guests have no student ID card: they scan the QR code from their pickup email on the same window scanner. -->
               <div style="display: grid; grid-template-columns: repeat({{gd.optCols}}, minmax(0, 1fr)); gap: 12px">
                 <button type="button" class="opt-card" onClick="{{dr.sigRequest}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; box-sizing: border-box; border: 1px solid var(--color-border-secondary); border-radius: 12px; background: var(--color-bg-primary); box-shadow: 0 1px 2px rgba(10,13,18,0.05); font: inherit; text-align: left; cursor: pointer">
                   <x-import component-from-global-scope="UntitledUI.FeaturedIcon" theme="modern" color="gray" size="md" icon="{{ic.Edit05}}"></x-import>
@@ -897,15 +867,13 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
                     <span class="text-sm" style="color: var(--color-text-tertiary)">{{gd.signText}}</span>
                   </span>
                 </button>
-                <sc-if value="{{gd.notGuest}}" hint-placeholder-val="{{true}}">
                 <button type="button" class="opt-card" onClick="{{dr.sigScanWait}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; box-sizing: border-box; border: 1px solid var(--color-border-secondary); border-radius: 12px; background: var(--color-bg-primary); box-shadow: 0 1px 2px rgba(10,13,18,0.05); font: inherit; text-align: left; cursor: pointer">
                   <x-import component-from-global-scope="UntitledUI.FeaturedIcon" theme="modern" color="gray" size="md" icon="{{ic.Scan}}"></x-import>
                   <span style="display: flex; flex-direction: column; gap: 2px">
-                    <span class="text-sm font-semibold" style="color: var(--color-text-primary)">Scan student ID</span>
-                    <span class="text-sm" style="color: var(--color-text-tertiary)">At the window scanner. No signature needed.</span>
+                    <span class="text-sm font-semibold" style="color: var(--color-text-primary)">{{gd.scanTitle}}</span>
+                    <span class="text-sm" style="color: var(--color-text-tertiary)">{{gd.scanText}}</span>
                   </span>
                 </button>
-                </sc-if>
               </div>
               <span style="display: flex"><x-import component-from-global-scope="UntitledUI.Button" color="link-gray" size="sm" on-press="{{dr.sigOpenSkip}}">{{gd.skipLabel}}</x-import></span>
             </div>
@@ -913,7 +881,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
           <sc-if value="{{dr.sigBoxOn}}" hint-placeholder-val="{{false}}">
           <div aria-live="polite" style="position: relative; height: {{dr.sigBoxH}}; min-height: 168px; border-radius: 12px; border: 1px {{dr.sigBorder}} var(--color-border-primary); background: var(--color-bg-secondary); display: flex; align-items: center; justify-content: center; overflow: hidden">
             <sc-if value="{{dr.sigScanWaiting}}" hint-placeholder-val="{{false}}">
-              <x-import component-from-global-scope="UntitledUI.LoadingIndicator" type="line-spinner" size="sm" label="Waiting for ID scan…"></x-import>
+              <x-import component-from-global-scope="UntitledUI.LoadingIndicator" type="line-spinner" size="sm" label="{{gd.waitLabel}}"></x-import>
               <span style="position: absolute; right: 16px; bottom: 8px"><x-import component-from-global-scope="UntitledUI.Button" color="link-gray" size="sm" on-press="{{dr.sigScanCancel}}">Cancel</x-import></span>
             </sc-if>
             <sc-if value="{{dr.sigWaiting}}" hint-placeholder-val="{{false}}">
@@ -1892,7 +1860,7 @@ class Component extends DCLogic {
       const missing = left ? left.length : 0;
       this.sharedUpdate((x) => {
         x.serving = x.serving.filter((s) => s.id !== id);
-        x.completed.unshift(Object.assign({}, it, { doneAt: Date.now(), missing: missing, sigSkip: sigSkip || null }));
+        x.completed.unshift(Object.assign({}, it, { doneAt: Date.now(), missing: missing, sigSkip: sigSkip || null }, !it.idScanAt && ((this.state.pick || {})[id] || {}).sig === 'scanned' ? { idScanAt: ((this.state.pick || {})[id] || {}).scanAt || Date.now() } : {}));
         // Packages not handed over stay ready, so the student can check in for them later.
         if (missing) x.ready.unshift({ id: 'R' + id + '-' + Date.now(), name: it.name, sid: it.sid, pk: missing, shelf: left.map((t) => t.shelf).filter((v, k, a) => a.indexOf(v) === k).join(', '), ready: 'Oct 16', day: 0, notified: 'Still to pick up' });
       });
@@ -1983,20 +1951,34 @@ class Component extends DCLogic {
     // Guests (not in the system) check in at the kiosk with a name only. The operator adds the students they're
     // picking up for in the drawer; those become this ticket's proxy list, so items, rows and receipts work as for proxy pickups.
     [].concat(sh.queue || [], sh.serving || [], sh.completed || []).forEach((x) => { if (x.guest && x.gfor && x.gfor.length) PROXY[x.id] = { self: false, for: x.gfor }; });
-    // Prototype: students with packages ready and who they've added as pickup people in the app.
-    const GUEST_STUDENTS = [
-      { name: 'Emily Chen', sid: '2041 7709', pk: 2, shelf: 'B-04', auth: ['Maria Lopez'] },
-      { name: 'Sam Chen', sid: '2041 8120', pk: 1, shelf: 'A-19', auth: ['Maria Lopez'] },
-      { name: 'Liam Chen', sid: '2043 5521', pk: 1, shelf: 'A-20', auth: [] },
-      { name: 'Jordan Brooks', sid: '2040 2210', pk: 1, shelf: 'A-21', auth: [] },
-      // A few more Emilys so a first-name search returns a long list (only Emily Chen listed Maria).
-      { name: 'Emily Carter', sid: '2042 1180', pk: 1, shelf: 'A-37', auth: [] },
-      { name: 'Emily Zhang', sid: '2040 9921', pk: 2, shelf: 'B-23', auth: [] },
-      { name: 'Emily Brooks', sid: '2044 3307', pk: 1, shelf: 'A-38', auth: [] },
-      { name: 'Emily Davis', sid: '2039 6614', pk: 1, shelf: 'A-39', auth: [] },
-      { name: 'Emily Nguyen', sid: '2043 7782', pk: 3, shelf: 'C-07 (oversize)', auth: [] },
-      { name: 'Emily Rossi', sid: '2041 5506', pk: 1, shelf: 'A-40', auth: [] }
-    ];
+    // Prototype: guest pickup people, by the email a student added them with in the app.
+    const GUEST_DIR = {
+      'maria.lopez@gmail.com': { name: 'Maria Lopez', gfor: [{ name: 'Jordan Ellis', sid: '2044 0118', pk: 2, shelf: 'A-06, B-11' }] },
+      'linda.ellis@gmail.com': { name: 'Linda Ellis', gfor: [{ name: 'Jordan Ellis', sid: '2044 0118', pk: 2, shelf: 'A-06, B-11' }] }
+    };
+    // Guests saved by an older version of the prototype (no email, no students): match them by name to the directory so their drawer has packages.
+    [].concat(sh.queue || [], sh.serving || [], sh.completed || []).forEach((x) => {
+      if (!x.guest || (x.gfor && x.gfor.length)) return;
+      const key = x.email && GUEST_DIR[x.email] ? x.email : Object.keys(GUEST_DIR).find((k) => GUEST_DIR[k].name === x.name);
+      if (!key) return;
+      x.email = key; x.gfor = GUEST_DIR[key].gfor.map((f) => Object.assign({}, f));
+      PROXY[x.id] = { self: false, for: x.gfor };
+    });
+    // Check a guest in by email (typed, or the QR code from their pickup email on the window scanner). Returns an error key or null.
+    const guestCheckIn = (raw, via) => {
+      const email = String(raw || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return 'bad';
+      const g = GUEST_DIR[email];
+      if (!g) return 'none';
+      const inLine = [].concat(sh.queue || [], sh.serving || []).find((x) => x.email === email);
+      if (inLine) return 'in:' + inLine.id;
+      let added = null;
+      this.sharedUpdate((x) => { added = { id: 'A' + x.nextNum, pos: x.queue.length + 1 }; x.queue.push({ id: added.id, name: g.name, sid: '', pk: 0, shelf: '—', via: via, at: Date.now(), guest: true, email: email, gfor: g.gfor.map((f) => Object.assign({}, f)) }); x.nextNum += 1; });
+      const text = 'Number ' + added.id + ' · ' + g.name + ' · #' + added.pos + ' in line';
+      this.setState({ walkOpen: false, walkEmail: '', walkGErr: null, tab: 'queue', toast: { kind: 'checkin', title: 'Guest checked in', text: text } });
+      this.later(() => { if (this.state.toast && this.state.toast.text === text) this.setState({ toast: null }); }, 4000);
+      return null;
+    };
     // Tracking numbers everywhere: first 4 ••• last 4 (e.g. 1Z07 ••• 4185).
     const trk = (x) => { const c = String(x || '').replace(/\s/g, ''); return c.length > 8 ? c.slice(0, 4) + ' ••• ' + c.slice(-4) : c; };
     const shortName = (n) => { const q = n.split(' '); return q[0] + ' ' + (q[1] ? q[1][0] + '.' : ''); };
@@ -2032,7 +2014,7 @@ class Component extends DCLogic {
       return itemsFor0(p);
     };
     // Row packages and shelves include everyone's packages for a proxy pickup.
-    const rowPk = (x) => PROXY[x.id] ? pk(itemsFor(x).length) : (x.guest ? 'At window' : null);
+    const rowPk = (x) => PROXY[x.id] ? pk(itemsFor(x).length) : null;
     const rowShelf = (x) => PROXY[x.id] ? itemsFor(x).map((t) => t.shelf).filter((v, k, a) => a.indexOf(v) === k).sort().join(', ') : x.shelf;
     const itemsFor0 = (p) => {
       const h = parseInt(String(p.id).replace(/\D/g, ''), 10) || 0;
@@ -2083,7 +2065,7 @@ class Component extends DCLogic {
     const statusParts = [];
     if (drItem && drItem.guest && !PROXY[drItem.id]) statusParts.push('Add a student to continue');
     else if (gotN === 0) statusParts.push('Check the items you’re handing over');
-    if (!(drItem && drItem.guest && !PROXY[drItem.id]) && !signed && !skipped && !idScanned) statusParts.push(skipChoosing ? 'Choose a reason to skip the signature' : (drItem && drItem.guest ? 'Signature needed' : 'Signature or ID scan needed'));
+    if (!(drItem && drItem.guest && !PROXY[drItem.id]) && !signed && !skipped && !idScanned) statusParts.push(skipChoosing ? 'Choose a reason to skip the signature' : (drItem && drItem.guest ? 'Signature or QR code scan needed' : 'Signature or ID scan needed'));
     // Mail code: 8 digits, shown beside the Student ID in the drawer. Prototype: sample codes made from the Student ID.
     const mailCode = (sid) => { let v = parseInt(String(sid).replace(/\D/g, ''), 10) || 1; let out = ''; for (let k = 0; k < 8; k++) { v = (v * 9301 + 49297) % 233280; out += String(v % 10); } return out.slice(0, 4) + ' ' + out.slice(4); };
     // Student ID scanned at this window: checks the student in if needed, serves them here (even if they aren't
@@ -2150,53 +2132,18 @@ class Component extends DCLogic {
       this.setState({ scanQ: code, scanFlash: true, scanMsg: '', scanErr: null });
       this.later(() => { this.setState({ scanFlash: false }); takeScan(code); }, 600);
     };
+    // Guests check in with the email a student added them with (kiosk, app QR code, or at the window), so they arrive
+    // already matched to those students. Proof: the QR code from their pickup email on the window scanner, or a signature.
     const gd = (() => {
       const g = drItem && drItem.guest ? drItem : null;
-      const first = g ? g.name.split(' ')[0] : '';
-      const added = g ? (g.gfor || []) : [];
-      const q = (st.gq || '').trim().toLowerCase();
-      const pool = GUEST_STUDENTS.concat((sh.ready || []).map((r) => ({ name: r.name, sid: r.sid, pk: r.pk, shelf: r.shelf, auth: [] })));
-      // Starts at 3 characters (like the kiosk name search) so short fragments don't pull in unrelated students.
-      const hits = g && q.length >= 3 ? pool.filter((p) => p.name.toLowerCase().split(' ').some((w) => w.indexOf(q) === 0) || p.name.toLowerCase().indexOf(q) === 0 || p.sid.replace(/\s/g, '').indexOf(q.replace(/\s/g, '')) >= 0) : [];
-      const onList = (p) => p.auth.some((n) => n.toLowerCase() === g.name.toLowerCase());
-      const his = (p) => ['Sam', 'Liam', 'Jordan', 'Kevin', 'Noah', 'Owen', 'Miles', 'Gavin', 'Caleb', 'Elijah', 'Isaac', 'Kai', 'Samir', 'Victor', 'Yusuf', 'Aiden', 'Liam'].indexOf(p.name.split(' ')[0]) >= 0 ? 'his' : 'her';
-      // Whole student body: students who listed this guest come first and are never cut off. The rest collapse into one gray count line.
-      // If none of the matches listed the guest, show up to 3 grayed out so the operator can confirm.
-      const allowedHits = hits.filter((p) => onList(p)), otherHits = hits.filter((p) => !onList(p));
-      // Added students always stay listed (with ×) even when the search is empty; search adds more.
-      const isAdd = (p) => added.some((a) => a.sid === p.sid);
-      const addedRows = added.map((a) => pool.find((p) => p.sid === a.sid) || Object.assign({ auth: [g.name] }, a));
-      const allowedNew = allowedHits.filter((p) => !isAdd(p));
-      const shown = allowedNew.length ? allowedNew : (allowedHits.length ? [] : otherHits.slice(0, 3));
-      const moreN = allowedHits.length ? otherHits.length : Math.max(0, otherHits.length - 3);
-      const results = shown.map((p) => { const isAdded = added.some((a) => a.sid === p.sid), ok = onList(p);
-        return { name: p.name, initials: initialsOf(p.name), photo: photoOf(p.sid, p.name), added: isAdded, canAdd: ok && !isAdded, op: ok ? 1 : 0.5,
-          sub: ok ? 'Student ID ' + p.sid + ' · ' + pk(p.pk) : first + ' isn’t on ' + his(p) + ' pickup list',
-          add: () => { this.sharedUpdate((x) => { const s0 = x.serving.find((v) => v.id === g.id); if (s0 && !(s0.gfor || []).some((a) => a.sid === p.sid)) s0.gfor = (s0.gfor || []).concat([{ name: p.name, sid: p.sid, pk: p.pk, shelf: p.shelf }]); }); this.setState({ gq: '', gAddOpen: false }); },
-          // Remove: their packages leave the list, so item checks and any proof start over.
-          remove: () => { this.sharedUpdate((x) => { const s0 = x.serving.find((v) => v.id === g.id); if (s0) s0.gfor = (s0.gfor || []).filter((a) => a.sid !== p.sid); }); setPick(g.id, { got: {}, manual: {}, sig: 'none' }); },
-          removeLabel: 'Remove ' + p.name } });
-      // The "can't pick up for [name]" note only when the search points at one student; several matches get a general note.
-      const blockedHit = !added.length && !allowedHits.length && otherHits.length === 1 ? otherHits[0] : null;
-      const blockedMany = !added.length && !allowedHits.length && otherHits.length > 1;
       return {
-        guest: !!g, notGuest: !g, first: first, q: st.gq || '',
-        // Prototype only: names testers can try (a student who listed this guest, one who didn't, a first name with several matches).
-        tests: (() => { const ok = g ? GUEST_STUDENTS.filter((p) => p.auth.indexOf(g.name) >= 0) : []; const t = ok.length ? [[ok[0].name, 'ok'], ['Liam', 'blocked'], [ok[0].name.split(' ')[0], 'several']] : [['Emily Chen', 'blocked'], ['Emily', 'several']]; return t.map(([q, k]) => ({ label: q + ' ' + k, go: () => this.setState({ gq: q }) })); })(),
-        onQ: (e) => this.setState({ gq: e && e.target ? e.target.value : e }),
-        // Search stays open the whole time: keep typing names to add more students. Added students show as their package groups below.
-        showSearch: true, showAddLink: false,
-        openAdd: () => this.setState({ gAddOpen: true, gq: '' }),
-        hasMore: moreN > 0, moreText: moreN + (allowedHits.length ? ' more ' : ' other ') + (moreN === 1 ? 'student matches' : 'students match') + ' “' + (st.gq || '').trim() + '” but ' + (moreN === 1 ? 'hasn’t' : 'haven’t') + ' added ' + first + '.',
-        results: results, noMatch: !!g && q.length >= 3 && !hits.length,
-        blocked: !!blockedHit || blockedMany, blockTitle: blockedHit ? first + ' can’t pick up for ' + blockedHit.name.split(' ')[0] : (blockedMany ? 'None of these students added ' + first : ''),
-        blockText: blockedHit ? blockedHit.name.split(' ')[0] + ' can add ' + first + ' as a pickup person in the app. Then ' + first + ' can check in again.' : (blockedMany ? 'Ask for the student’s full name to narrow it down. A student can add ' + first + ' as a pickup person in the app.' : ''),
-        canRemove: !!g && !added.length,
-        remove: () => { if (!g) return; this.sharedUpdate((x) => { x.serving = x.serving.filter((v) => v.id !== g.id); });
-          this.setState({ drawerId: null, gq: '', toast: { kind: 'guestOut', title: g.name + ' removed from the queue', text: 'Number ' + g.id + ' isn’t on a pickup list for the student they named.' } });
-          this.later(() => { if (this.state.toast && this.state.toast.kind === 'guestOut') this.setState({ toast: null }); }, 5000); },
-        restDisp: g && !added.length ? 'none' : 'flex',
-        optCols: g ? 1 : 2, signText: g ? 'Guest signs on the pad.' : 'Student signs on the pad.', skipLabel: g ? 'Can’t sign?' : 'Can’t sign or scan?'
+        guest: !!g, notGuest: !g, first: g ? g.name.split(' ')[0] : '', email: g ? (g.email || '') : '',
+        scanTitle: g ? 'Scan their QR code' : 'Scan student ID',
+        scanText: g ? 'From their pickup email, at the window scanner. No signature needed.' : 'At the window scanner. No signature needed.',
+        waitLabel: g ? 'Waiting for QR code scan…' : 'Waiting for ID scan…',
+        okTitle: g ? 'QR code confirmed' : 'ID confirmed',
+        restDisp: 'flex', optCols: 2,
+        signText: g ? 'Guest signs on the pad.' : 'Student signs on the pad.', skipLabel: 'Can’t sign or scan?'
       };
     })();
     // Activity timeline rows (item details + pickup details): newest first; `cur` marks the current status (green).
@@ -2262,8 +2209,8 @@ class Component extends DCLogic {
       close: () => { const p = Object.assign({}, this.state.pick || {}); if (drItem) delete p[drItem.id]; this.setState({ drawerId: null, pick: p, scanQ: '', scanMsg: '', scanErr: null }); },
       mail: drItem ? mailCode(drItem.sid) : '',
       idScanned: idScanned, needSig: !idScanned,
-      idScanText: idScanned ? 'Student ID scanned at ' + MY_WIN + ' · ' + clock(pk0.scanAt) : '', sigLocked: sigLocked,
-      lockText: drItem && drItem.guest ? 'Check the items first. Then the guest signs.' : 'Check the items first. Then the student scans their ID or signs.',
+      idScanText: idScanned ? (drItem && drItem.guest ? 'QR code scanned at ' + MY_WIN + ' · ' + clock(pk0.scanAt) + '. Check their photo ID matches ' + drItem.name + '.' : 'Student ID scanned at ' + MY_WIN + ' · ' + clock(pk0.scanAt)) : '', sigLocked: sigLocked,
+      lockText: drItem && drItem.guest ? 'Check the items first. Then scan their QR code or the guest signs.' : 'Check the items first. Then the student scans their ID or signs.',
       sigHeading: 'Identity',
       // Numbered steps: active = teal ring, done = teal fill with a check, waiting = gray.
       st1: (() => { const done = drItems.length > 0 && gotN === drItems.length;
@@ -2276,7 +2223,9 @@ class Component extends DCLogic {
       dimCls: st.focusAt ? 'pq-dim' : 'pq-undim',
       // The student at the window scans their own ID while their drawer is open: the signature is no longer needed.
       simOwnId: () => { this.setState({ simOpen: false }); if (drItem) idScan({ kind: 'serving', id: drItem.id, name: drItem.name }); },
-      simOtherId: () => { this.setState({ simOpen: false }); const o = queue.find((q) => !drItem || q.id !== drItem.id); if (o) idScan({ kind: 'queue', id: o.id, name: o.name }); },
+      simOwnLabel: drItem && drItem.guest ? 'This guest’s QR code' : 'This student scans their ID',
+      simOtherLabel: drItem && drItem.guest ? 'Another guest’s QR code' : 'Another student scans their ID',
+      simOtherId: () => { this.setState({ simOpen: false }); if (drItem && drItem.guest) { this.setState({ toast: { kind: 'blocked', title: 'This QR code is for Linda Ellis', text: 'It isn’t ' + drItem.name + '’s. Nothing was released.' } }); this.later(() => { if (this.state.toast && this.state.toast.kind === 'blocked') this.setState({ toast: null }); }, 4000); return; } const o = queue.find((q) => !drItem || q.id !== drItem.id); if (o) idScan({ kind: 'queue', id: o.id, name: o.name }); },
       ticket: drItem ? drItem.id : '',
       name: drItem ? drItem.name : '',
       sid: drItem ? drItem.sid : '',
@@ -2342,7 +2291,7 @@ class Component extends DCLogic {
         // Proxy pickup: items grouped by owner with a small label over each group.
         groupStart: !!t.owner && (i === 0 || drItems[i - 1].owner !== t.owner), groupLabel: t.ownerSelf ? t.owner + ' (their own)' : 'For ' + t.owner,
         // Guests: the group header is where an added student shows; × takes them (and their packages) off. Item checks and proof start over.
-        canRemoveGroup: !!(drItem && drItem.guest && t.owner), removeGroupLabel: 'Remove ' + (t.owner || ''),
+        canRemoveGroup: false, removeGroupLabel: 'Remove ' + (t.owner || ''),
         removeGroup: () => { if (!drItem) return; const gid = drItem.id, nm = t.owner; this.sharedUpdate((x) => { const s0 = x.serving.find((v) => v.id === gid); if (s0) s0.gfor = (s0.gfor || []).filter((a) => a.name !== nm); }); setPick(gid, { got: {}, manual: {}, sig: 'none' }); }, groupBorder: i === 0 ? '0' : '1px solid var(--color-border-secondary)',
         got: !!pk0.got[i], todo: !pk0.got[i],
         // Shelf first (how operators pull), then box · carrier and tracking as first 4 ••• last 4.
@@ -2492,7 +2441,7 @@ class Component extends DCLogic {
       };
       const gotAll = (stu) => { const g = {}; itemsFor(stu).forEach((_, i) => { g[i] = true; }); return g; };
       if (key === 'queue') { this.setState(base); return; }
-      if (key === 'walkup') { this.setState(Object.assign(base, { walkOpen: true, walkQ: '' })); return; }
+      if (key === 'walkup') { this.setState(Object.assign(base, { walkOpen: true, walkQ: '', walkMode: 'student' })); return; }
       if (key === 'proxy') { const stu = sh0.queue.find((q) => q.id === 'A103') || sh0.queue[0]; const id = serveIt(stu, true); this.setState(Object.assign(base, { drawerId: id })); return; }
       const stu = pickMain();
       if (key === 'move') { const id = serveIt(stu, false); this.setState(Object.assign(base, { moveId: id, moveTo: null })); return; }
@@ -2607,7 +2556,7 @@ class Component extends DCLogic {
         ticket: x.id, photo: photoOf(x.sid, x.name), initials: initialsOf(x.name),
         hasPhoto: !!photoOf(x.sid, x.name), noPhoto: !photoOf(x.sid, x.name),
         name: x.name,
-        sid: x.sid, guest: !!x.guest, idLine: x.guest ? '' : 'Student ID ' + x.sid, shelfLine: (x.guest && !PROXY[x.id]) ? '' : ' · Shelf ' + rowShelf(x),
+        sid: x.sid, guest: !!x.guest, idLine: x.guest ? (x.email || '') : 'Student ID ' + x.sid, shelfLine: (x.guest && !PROXY[x.id]) ? '' : ' · Shelf ' + rowShelf(x),
         // Short, like the Checked in table's badge, so the line under the name stays on one row.
         via: x.via === 'Staff' ? 'Staff' : (x.via === 'ID scan' ? 'ID scan' : (x.via === 'App' ? 'App' : 'Kiosk')),
         pkLabel: rowPk(x) || pkSel(x), hasSel: !!KSEL[x.id], selNote: selNote(x),
@@ -2651,7 +2600,7 @@ class Component extends DCLogic {
           pos: String(i + 1),
           ticket: q.id, photo: photoOf(q.sid, q.name), initials: initialsOf(q.name),
           name: q.name,
-          sid: q.sid, guest: !!q.guest, idLine: q.guest ? '' : 'Student ID ' + q.sid, shelfLine: (q.guest && !PROXY[q.id]) ? '' : 'Shelf ' + rowShelf(q),
+          sid: q.sid, guest: !!q.guest, idLine: q.guest ? (q.email || '') : 'Student ID ' + q.sid, shelfLine: (q.guest && !PROXY[q.id]) ? '' : 'Shelf ' + rowShelf(q),
           isNext: i === 0,
           pkLabel: rowPk(q) || pkSel(q),
           shelf: rowShelf(q),
@@ -2701,7 +2650,7 @@ class Component extends DCLogic {
           hasPhoto: !!src, noPhoto: !src, src: src, no: false,
           initials: n.split(' ').map((w) => w[0]).join('').slice(0, 2),
           body: src ? 'Make sure the ID and the student match this photo. Click it to see it larger.' : 'No photo on file.',
-          hint: drItem && drItem.guest ? 'Check a photo ID, like a driver’s license. ' : src ? 'Make sure the ID and the student match the photo above.' : 'Check their student ID. No photo on file.',
+          hint: drItem && drItem.guest ? 'Scan the QR code from their email and check a photo ID, like a driver’s license. ' : src ? 'Make sure the ID and the student match the photo above.' : 'Check their student ID. No photo on file.',
           zoom: !!src && !!st.photoZoom,
           open: () => this.setState({ photoZoom: true }),
           // Close returns focus to the photo; Esc works while the dialog has focus (no page-wide key handler).
@@ -2832,7 +2781,7 @@ class Component extends DCLogic {
         const missing = Math.min(rec.missing || 0, its.length);
         const got = its.slice(0, its.length - missing), left = its.slice(its.length - missing);
         const itemLine = (x) => ({ text: x.carrier + ' · ' + x.size + ' · ' + trk(x.tracking) + ' · Shelf ' + x.shelf + (x.owner && !x.ownerSelf ? ' · for ' + shortName(x.owner) : '') });
-        const VIA = { App: 'Checked in on the app', Kiosk: 'Checked in at the kiosk', Staff: 'Checked in by staff', 'ID scan': 'Checked in by scanning their student ID' };
+        const VIA = { App: 'Checked in on the app', Kiosk: 'Checked in at the kiosk', Staff: 'Checked in by staff', 'ID scan': 'Checked in by scanning their student ID', 'QR code at window': 'Checked in by scanning their QR code at the window' };
         const n = (k, w) => k + (k === 1 ? ' ' + w : ' ' + w + 's');
         const E = [];
         E.push({ t: rec.at, ik: 'user', title: VIA[rec.via] || 'Checked in', sub: 'Number ' + rec.id });
@@ -2842,7 +2791,7 @@ class Component extends DCLogic {
         E.push({ t: rec.doneAt - 45000, ik: 'scan', title: n(got.length, 'item') + ' scanned', lines: got.map(itemLine) });
         if (left.length) E.push({ t: rec.doneAt - 35000, ik: 'pkg', title: n(left.length, 'item') + ' left for another day', lines: left.map(itemLine) });
         if (rec.sigSkip) E.push({ t: rec.doneAt - 15000, ik: 'alert', title: 'Signature skipped', sub: rec.sigSkip });
-        else if (rec.idScanAt) E.push({ t: rec.doneAt - 15000, ik: 'scan', title: isFoot(rec.win) ? 'Student ID scanned by ' + footName(rec.win) : 'Student ID scanned at ' + rec.win });
+        else if (rec.idScanAt) E.push({ t: rec.doneAt - 15000, ik: 'scan', title: (rec.guest ? 'QR code' : 'Student ID') + (isFoot(rec.win) ? ' scanned by ' + footName(rec.win) : ' scanned at ' + rec.win) });
         else if (!rec.guest) E.push({ t: rec.doneAt - 15000, ik: 'sign', title: 'Signed on the signature pad' });
         else E.push({ t: rec.doneAt - 15000, ik: 'sign', title: 'Guest signed on the signature pad' });
         E.push({ t: rec.doneAt, ik: 'check', cur: true, title: 'Pickup completed by ' + op + (isFoot(rec.win) ? '' : ' at ' + rec.win) });
@@ -2876,12 +2825,12 @@ class Component extends DCLogic {
         return {
           open: true, ticket: rec.id, name: rec.name, guest: !!rec.guest,
           hasPhoto: !!photoOf(rec.sid, rec.name), noPhoto: !photoOf(rec.sid, rec.name),
-          codes: rec.guest ? [{ k: 'Guest', v: 'not in the system' }] : [{ k: 'Student ID', v: rec.sid }, { k: 'Mail code', v: mailCode(rec.sid) }],
+          codes: rec.guest ? [{ k: 'Guest', v: rec.email || '' }] : [{ k: 'Student ID', v: rec.sid }, { k: 'Mail code', v: mailCode(rec.sid) }],
           items: cdItems, itemsProgress: got.length + ' of ' + its.length + ' picked up',
           sigInk: !rec.sigSkip && !rec.idScanAt, sigOther: !!(rec.sigSkip || rec.idScanAt), sigCaption: sigCaption,
           footLine: 'Picked up ' + (isToday(rec.doneAt) ? clock(rec.doneAt) : tLabel(rec.doneAt)) + ' · ' + op + ' · ' + (isFoot(rec.win) ? 'On foot' : rec.win),
           photo: photoOf(rec.sid, rec.name), initials: initialsOf(rec.name),
-          idLine: rec.guest ? 'Guest · not in the system' : 'Student ID ' + rec.sid + ' · Mail code ' + mailCode(rec.sid),
+          idLine: rec.guest ? 'Guest · ' + (rec.email || '') : 'Student ID ' + rec.sid + ' · Mail code ' + mailCode(rec.sid),
           hasProxy: !!P, proxyText: P ? (P.self ? 'Also picked up for ' : 'Picked up for ') + P.for.map((r) => r.name).join(', ') : '',
           doneLine: 'Completed ' + (isToday(rec.doneAt) ? clock(rec.doneAt) : tLabel(rec.doneAt)) + (isFoot(rec.win) ? ' on foot' : ' at ' + rec.win),
           pkLine: rowPk(rec) || pk(rec.pk),
@@ -2898,7 +2847,14 @@ class Component extends DCLogic {
         };
       })(),
       walkOpen: !!st.walkOpen,
-      toggleWalk: () => this.setState({ walkOpen: !this.state.walkOpen, walkQ: '' }),
+      toggleWalk: () => this.setState({ walkOpen: !this.state.walkOpen, walkQ: '', walkEmail: '', walkGErr: null }),
+      walkStudent: (st.walkMode || 'student') === 'student', walkGuest: st.walkMode === 'guest',
+      walkTabs: [['student', 'Student'], ['guest', 'Guest']].map(([k, label]) => { const on = (st.walkMode || 'student') === k; return { label, on, bg: on ? 'var(--color-bg-primary)' : 'transparent', fg: on ? 'var(--color-text-primary)' : 'var(--color-text-quaternary)', sh: on ? '0 1px 2px rgba(10,13,18,.06)' : 'none', go: () => this.setState({ walkMode: k, walkGErr: null }) }; }),
+      walkEmail: st.walkEmail || '', onWalkEmail: (v) => this.setState({ walkEmail: v && v.target ? v.target.value : String(v || ''), walkGErr: null }),
+      walkGBad: !!st.walkGErr && st.walkGErr.indexOf('in:') !== 0, walkGOff: !(st.walkEmail || '').trim(),
+      walkGHint: st.walkGErr === 'bad' ? 'Enter a valid email address, like name@example.com.' : st.walkGErr === 'none' ? 'No student added this email as a pickup person. Ask which student they’re picking up for.' : (st.walkGErr && st.walkGErr.indexOf('in:') === 0) ? 'Already in line as number ' + st.walkGErr.slice(3) + '.' : 'We’ll find the students who added them.',
+      walkGuestIn: () => { const r = guestCheckIn(st.walkEmail, 'Staff'); if (r) this.setState({ walkGErr: r }); },
+      walkTests: [['maria.lopez@gmail.com', 'Added by Jordan Ellis'], ['linda.ellis@gmail.com', 'Added by Jordan Ellis'], ['maria@gmail.com', 'No student added this email']].map(([e, tip]) => ({ label: e, tip, go: () => this.setState({ walkEmail: e, walkGErr: null }) })),
       // From a search that found no one in line: open check-in with the same text already searched.
       walkFromSearch: () => { try { window.scrollTo({ top: Math.max(0, (this._queueEl ? this._queueEl.getBoundingClientRect().top + window.scrollY - 64 : 0)), behavior: 'smooth' }); } catch (e) {} this.setState({ walkOpen: true, walkQ: (this.state.qQueue || '').trim() }); },
       closeWalk: () => this.setState({ walkOpen: false }),
@@ -3010,11 +2966,13 @@ class Component extends DCLogic {
           ready[0] ? { label: ready[0].name + ' (not checked in)', pick: () => { this.setState({ protoOpen: false }); idScan({ kind: 'ready', id: ready[0].id, name: ready[0].name }); } } : null,
           { label: 'Unknown ID (no match)', pick: () => { this.setState({ protoOpen: false }); idScan({ kind: 'unknown' }); } }
         ].filter(Boolean),
-        guests: [['Maria Lopez', 'Guest on 2 students’ lists (Maria Lopez)'], ['Alex Rivera', 'Guest on no list (Alex Rivera)']].map((g) => ({ label: g[1], pick: () => {
-          // Prototype shortcut: straight into Now serving at this window when it's free; otherwise first in line.
-          const now0 = Date.now(), free = MY_WIN && !serving.length;
-          this.sharedUpdate((x) => { const e = { id: 'A' + x.nextNum, name: g[0], sid: '', pk: 0, shelf: '—', via: 'Kiosk', at: now0 - 60000, guest: true, gfor: [] }; if (free) x.serving.push(Object.assign(e, { win: MY_WIN, since: now0, ann: 1, annAt: now0 })); else x.queue.unshift(e); x.nextNum += 1; });
-          this.setState({ protoOpen: false }); } })),
+        // Guest checks in at the kiosk with the email Jordan Ellis added her with (first in line, or straight to Now serving if this window is free).
+        guests: [['maria.lopez@gmail.com', 'Kiosk: Maria Lopez (for Jordan Ellis)']].map((g) => ({ label: g[1], pick: () => {
+          const now0 = Date.now(), free = MY_WIN && !serving.length, d = GUEST_DIR[g[0]];
+          this.sharedUpdate((x) => { const e = { id: 'A' + x.nextNum, name: d.name, sid: '', pk: 0, shelf: '—', via: 'Kiosk', at: now0 - 60000, guest: true, email: g[0], gfor: d.gfor.map((f) => Object.assign({}, f)) }; if (free) x.serving.push(Object.assign(e, { win: MY_WIN, since: now0, ann: 1, annAt: now0 })); else x.queue.unshift(e); x.nextNum += 1; });
+          this.setState({ protoOpen: false }); } })).concat([
+          { label: 'Window scanner: Linda Ellis’s QR code', pick: () => { this.setState({ protoOpen: false }); const r = guestCheckIn('linda.ellis@gmail.com', 'QR code at window'); if (r && r.indexOf('in:') === 0) { this.setState({ toast: { kind: 'blocked', title: 'Linda Ellis is already in line', text: 'Number ' + r.slice(3) + '.' } }); this.later(() => { if (this.state.toast && this.state.toast.kind === 'blocked') this.setState({ toast: null }); }, 4000); } } }
+        ]),
         roles: [['manager', 'Manager (sees settings)'], ['operator', 'Operator']].map((r) => ({ on: this.role() === r[0], label: (this.role() === r[0] ? '✓ ' : '') + r[1], pick: () => this.setRole(r[0]) })),
         // Skips the wait: ages every student waiting at a window with no pickup opened past the limit.
         noShowLabel: this.returnMin() ? 'Time out waiting students' : 'Time out (Return to queue is Off)',

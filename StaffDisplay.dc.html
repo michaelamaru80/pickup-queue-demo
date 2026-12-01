@@ -448,8 +448,8 @@ class Component extends DCLogic {
       const w = secs(q.at);
       return {
         pos: String(i + 1), ticket: q.id, name: q.name, shelf: q.shelf, pk: pk(q.pk), via: q.via, wait: mmss(w),
-        // Guests (not in the system) have no packages until the operator finds who they're picking up for at the window.
-        detail: q.guest ? 'Guest · packages found at the window' : 'Shelf ' + q.shelf + ' · ' + pk(q.pk),
+        // Guests check in by email, already matched to the students who added them, so their shelves show right away.
+        detail: q.guest ? 'Guest · ' + ((q.gfor || []).length ? 'Shelf ' + q.gfor.map((g) => g.shelf).join(', ') + ' · ' + pk(q.gfor.reduce((a, g) => a + g.pk, 0)) : 'packages found at the window') : 'Shelf ' + q.shelf + ' · ' + pk(q.pk),
         // Untitled UI Badge (pill-color) gray / warning / error colors, scaled up for the TV.
         waitBg: w >= 1200 ? 'var(--color-utility-red-50)' : (w >= 900 ? 'var(--color-utility-yellow-50)' : 'var(--color-utility-neutral-50)'),
         waitFg: w >= 1200 ? 'var(--color-utility-red-700)' : (w >= 900 ? 'var(--color-utility-yellow-700)' : 'var(--color-utility-neutral-700)'),
