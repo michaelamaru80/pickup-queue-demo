@@ -29,6 +29,21 @@ button.pq-orow{cursor:pointer}button.pq-orow:hover{background:var(--color-bg-pri
 @media (prefers-reduced-motion: reduce){.pq-view{animation:none}}
 body{margin:0}
 /* Group header "Remove": Untitled UI link-gray colors at 12px to match the group label (the smallest Button is 14px). */
+/* Number chip (A094) in the Checked in and Completed tables: product-specific, one shared style. */
+.pq-chip{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:32px;padding:0 8px;box-sizing:border-box;border-radius:8px;border:1px solid var(--color-border-primary);background:var(--color-bg-secondary);color:var(--color-text-primary);letter-spacing:.02em}
+.pq-chip.done{border-color:var(--color-border-secondary);background:var(--color-bg-primary);color:var(--color-text-secondary)}
+/* Action on a dark toast (Undo): no light-on-dark Button in Untitled UI, so one shared style. */
+.pq-toast-act{margin-left:8px;height:36px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:var(--color-white);font-family:inherit;cursor:pointer}
+.pq-toast-act:hover{background:rgba(255,255,255,.2)}
+.pq-toast-act:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
+/* Search fields: Untitled UI Input, with a clear button over its right edge. */
+.pq-search{position:relative;width:340px;max-width:100%}
+.pq-search-clear{position:absolute;right:6px;top:6px;z-index:1;width:28px;height:28px;border:0;border-radius:6px;background:none;color:var(--color-fg-quaternary);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pq-search-clear:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
+/* Scan field: Untitled UI Input. Prototype: a scan's number flashes the field brand-tinted; room on the right for the scan-gun stand-in. */
+.pq-scan input{padding-right:84px}
+.pq-scan.on .group\/input{background:var(--color-brand-25);box-shadow:inset 0 0 0 1px var(--color-brand-300)}
+.pq-scan .group\/input{transition:background-color 150ms linear,box-shadow 150ms linear}
 .grp-rm{padding:0;border:0;background:none;font-family:inherit;font-size:var(--text-xs);line-height:var(--text-xs--line-height);font-weight:var(--font-weight-semibold);color:var(--color-text-tertiary);cursor:pointer;border-radius:4px}
 .grp-rm:hover{color:var(--color-text-tertiary_hover)}
 .grp-rm:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}
@@ -167,7 +182,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
       </button>
       <span class="text-lg font-semibold" style="margin-right: 12px">Delivery CTRL™</span>
       <button type="button" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 8px; border-radius: 8px; border: 0; background: rgba(0,0,0,0.22); color: #ffffff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">
-        <span style="width: 20px; height: 20px; border-radius: 999px; background: #ffffff; color: var(--color-brand-800); font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">UP</span>
+        <span style="width: 20px; height: 20px; border-radius: 999px; background: #ffffff; color: var(--color-brand-800); font-size: 10px; line-height: 1; font-weight: 700; display: flex; align-items: center; justify-content: center">UP</span>
         Print Center
         <x-import component-from-global-scope="UntitledUI.Icons.ChevronDown" class="size-4"></x-import>
       </button>
@@ -210,7 +225,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
           <p class="text-sm" style="margin: 0; color: var(--color-text-tertiary)">Students who checked in on the app or kiosk at Service point 3110 · Lobby Lockers</p>
         </div>
         <div style="display: flex; align-items: center; gap: 12px">
-          <span style="font-size: 14px; font-weight: 500; color: var(--color-text-tertiary)">{{todayLabel}}</span>
+          <span class="text-sm font-medium" style="color: var(--color-text-tertiary)">{{todayLabel}}</span>
           <!-- Serving at: one operator per window. Locked while this operator is serving anyone. -->
           <sc-if value="{{win.open}}" hint-placeholder-val="{{false}}">
             <div aria-hidden="true" onClick="{{win.close}}" style="position: fixed; inset: 0; z-index: 34"></div>
@@ -467,11 +482,11 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
       <!-- Queue -->
       <section ref="{{queueRef}}" class="{{dimCls}}" style="border: 1px solid var(--color-border-secondary); border-radius: 12px; background: var(--color-bg-primary); box-shadow: 0 1px 2px rgba(10,13,18,0.05); display: flex; flex-direction: column">
         <div style="display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 0 24px; border-bottom: 1px solid var(--color-border-secondary)">
-          <div role="tablist" aria-label="Queue views" style="display: flex; gap: 24px">
-            <button type="button" role="tab" class="tab-btn" aria-selected="{{tabs.queueSel}}" onClick="{{tabs.toQueue}}" style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: {{tabs.queueColor}}; border-bottom: 2px solid {{tabs.queueLine}}; margin-bottom: -1px; cursor: pointer">Checked in<x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="gray" size="sm">{{m.queue}}</x-import></button>
-            <button type="button" role="tab" class="tab-btn" ref="{{compTabRef}}" aria-selected="{{tabs.compSel}}" onClick="{{tabs.toComp}}" style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: {{tabs.compColor}}; border-bottom: 2px solid {{tabs.compLine}}; margin-bottom: -1px; cursor: pointer">Completed<x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="gray" size="sm">{{m.served}}</x-import></button>
-          </div>
-          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 10px 0">
+          <!-- Untitled UI Tabs / underline, sm. Counts are the tabs' own badges. -->
+          <x-import component-from-global-scope="UntitledUI.Tabs" class="w-auto" selected-key="{{tabs.key}}" on-selection-change="{{tabs.onSel}}">
+            <x-import component-from-global-scope="UntitledUI.TabList" size="sm" type="underline" class="-mb-px before:hidden" aria-label="Queue views" items="{{tabs.items}}"></x-import>
+          </x-import>
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px; height: 40px">
             <sc-if value="{{tabs.queueSel}}" hint-placeholder-val="{{true}}">
               <span class="text-xs" style="color: var(--color-text-tertiary)">Oldest check-in first</span>
               <span aria-hidden="true" style="width: 1px; height: 20px; background: var(--color-border-secondary)"></span>
@@ -487,12 +502,10 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         <sc-if value="{{tabs.queueSel}}" hint-placeholder-val="{{true}}">
           <!-- Search -->
           <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--color-border-secondary)">
-            <div style="position: relative; width: 340px; max-width: 100%">
-              <label for="q-queue" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search the line</label>
-              <span aria-hidden="true" style="position: absolute; left: 12px; top: 10px; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.SearchLg" class="size-5"></x-import></span>
-              <input id="q-queue" type="search" value="{{qQueue}}" onChange="{{onQQueue}}" autocomplete="off" placeholder="Search name or student ID" style="width: 100%; height: 40px; padding: 0 40px 0 40px; box-sizing: border-box; border: 1px solid var(--color-border-primary); border-radius: 8px; background: var(--color-bg-primary); box-shadow: 0 1px 2px rgba(10,13,18,0.05); font: inherit; font-size: 14px; color: var(--color-text-primary)">
+            <div class="pq-search">
+              <x-import component-from-global-scope="UntitledUI.Input" size="md" icon="{{ic.SearchLg}}" aria-label="Search the line" placeholder="Search name or student ID" value="{{qQueue}}" on-change="{{onQQueue}}"></x-import>
               <sc-if value="{{qQueueSet}}" hint-placeholder-val="{{false}}">
-                <button type="button" aria-label="Clear search" onClick="{{clearQQueue}}" style="position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); display: flex; align-items: center; justify-content: center; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.XClose" class="size-4"></x-import></button>
+                <button type="button" class="pq-search-clear" aria-label="Clear search" onClick="{{clearQQueue}}"><x-import component-from-global-scope="UntitledUI.Icons.XClose" class="size-4"></x-import></button>
               </sc-if>
             </div>
               <!-- Walk-up check-in: search students with packages ready -->
@@ -509,8 +522,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
                     </sc-for>
                   </div>
                   <sc-if value="{{walkStudent}}" hint-placeholder-val="{{true}}">
-                  <label for="walk-q" class="text-sm font-medium" style="color: var(--color-text-secondary)">Students with packages ready</label>
-                    <input id="walk-q" value="{{walkQ}}" onChange="{{onWalkQ}}" autocomplete="off" placeholder="Search name or student ID" style="height: 40px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--color-border-primary); border-radius: 8px; background: var(--color-bg-primary); box-shadow: 0 1px 2px rgba(10,13,18,0.05); font: inherit; font-size: 14px; color: var(--color-text-primary)">
+                    <x-import component-from-global-scope="UntitledUI.Input" size="md" label="Students with packages ready" placeholder="Search name or student ID" value="{{walkQ}}" on-change="{{onWalkQ}}"></x-import>
                     <div style="display: flex; flex-direction: column; max-height: 280px; overflow-y: auto; margin-top: 4px">
                       <sc-for list="{{walkList}}" as="w" hint-placeholder-count="4">
                         <div style="display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--color-border-secondary)">
@@ -566,7 +578,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             <sc-for list="{{queue}}" as="r" hint-placeholder-count="7">
               <div role="row" class="q-row" style="display: grid; grid-template-columns: 64px 96px minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 0.8fr) minmax(0, 0.9fr) 128px; align-items: center; min-height: 64px; padding: 10px 0; box-sizing: border-box; border-bottom: 1px solid var(--color-border-secondary)">
                 <div role="cell" style="padding: 0 12px 0 24px; font-weight: 600; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums">{{r.pos}}</div>
-                <div role="cell" style="padding: 0 12px"><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 32px; padding: 0 8px; box-sizing: border-box; border-radius: 8px; border: 1px solid var(--color-border-primary); background: var(--color-bg-secondary); color: var(--color-text-primary); font-size: 14px; font-weight: 700; letter-spacing: 0.02em">{{r.ticket}}</span></div>
+                <div role="cell" style="padding: 0 12px"><span class="pq-chip text-sm font-bold">{{r.ticket}}</span></div>
                 <div role="cell" style="padding: 0 12px; display: flex; align-items: center; gap: 12px; min-width: 0">
                   <x-import component-from-global-scope="UntitledUI.Avatar" size="sm" src="{{r.photo}}" initials="{{r.initials}}" alt="{{r.name}}"></x-import>
                   <div style="display: flex; flex-direction: column; min-width: 0">
@@ -610,12 +622,10 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         <sc-if value="{{tabs.compSel}}" hint-placeholder-val="{{false}}">
           <!-- Search -->
           <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 24px; border-bottom: 1px solid var(--color-border-secondary)">
-            <div style="position: relative; width: 340px; max-width: 100%">
-              <label for="q-comp" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search completed pickups</label>
-              <span aria-hidden="true" style="position: absolute; left: 12px; top: 10px; display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.SearchLg" class="size-5"></x-import></span>
-              <input id="q-comp" type="search" value="{{qComp}}" onChange="{{onQComp}}" autocomplete="off" placeholder="Search name or student ID" style="width: 100%; height: 40px; padding: 0 40px 0 40px; box-sizing: border-box; border: 1px solid var(--color-border-primary); border-radius: 8px; background: var(--color-bg-primary); box-shadow: 0 1px 2px rgba(10,13,18,0.05); font: inherit; font-size: 14px; color: var(--color-text-primary)">
+            <div class="pq-search">
+              <x-import component-from-global-scope="UntitledUI.Input" size="md" icon="{{ic.SearchLg}}" aria-label="Search completed pickups" placeholder="Search name or student ID" value="{{qComp}}" on-change="{{onQComp}}"></x-import>
               <sc-if value="{{qCompSet}}" hint-placeholder-val="{{false}}">
-                <button type="button" aria-label="Clear search" onClick="{{clearQComp}}" style="position: absolute; right: 6px; top: 6px; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--color-fg-quaternary); display: flex; align-items: center; justify-content: center; cursor: pointer"><x-import component-from-global-scope="UntitledUI.Icons.XClose" class="size-4"></x-import></button>
+                <button type="button" class="pq-search-clear" aria-label="Clear search" onClick="{{clearQComp}}"><x-import component-from-global-scope="UntitledUI.Icons.XClose" class="size-4"></x-import></button>
               </sc-if>
             </div>
             <!-- Completed date: Untitled UI Date range picker (presets, two months, Apply/Cancel). Defaults to Today. -->
@@ -646,7 +656,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             <sc-for list="{{completed}}" as="c" hint-placeholder-count="8">
               <!-- Click anywhere on the row (or the name, for keyboard) to open Pickup details. -->
               <div role="row" class="q-row pq-rowopen" onClick="{{c.rowOpen}}" style="display: grid; grid-template-columns: 96px minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 0.8fr) 152px; align-items: center; min-height: 64px; padding: 10px 0; box-sizing: border-box; border-bottom: 1px solid var(--color-border-secondary)">
-                <div role="cell" style="padding: 0 12px 0 24px"><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 32px; padding: 0 8px; box-sizing: border-box; border-radius: 8px; border: 1px solid var(--color-border-secondary); background: var(--color-bg-primary); color: var(--color-text-secondary); font-size: 14px; font-weight: 700; letter-spacing: 0.02em">{{c.ticket}}</span></div>
+                <div role="cell" style="padding: 0 12px 0 24px"><span class="pq-chip done text-sm font-bold">{{c.ticket}}</span></div>
                 <div role="cell" style="padding: 0 12px; display: flex; align-items: center; gap: 12px; min-width: 0">
                   <x-import component-from-global-scope="UntitledUI.Avatar" size="sm" src="{{c.photo}}" initials="{{c.initials}}" alt="{{c.name}}"></x-import>
                   <div style="display: flex; flex-direction: column; min-width: 0">
@@ -750,10 +760,8 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
           </div>
           <!-- One field for scanning and typing: a scan's number flashes in, then the matching item checks off -->
           <div style="position: relative">
-            <div style="position: relative">
-              <label for="dr-scan" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Scan or type a tracking number</label>
-              <span aria-hidden="true" style="position: absolute; left: 12px; top: 10px; display: flex; color: var(--color-fg-brand-primary)"><x-import component-from-global-scope="UntitledUI.Icons.Scan" class="size-5"></x-import></span>
-              <input id="dr-scan" value="{{dr.scanQ}}" onChange="{{dr.onScan}}" onKeyDown="{{dr.onScanKey}}" autocomplete="off" placeholder="Ready to scan, or type a tracking number" style="width: 100%; height: 40px; padding: 0 84px 0 40px; box-sizing: border-box; border: 1px solid {{dr.scanBorder}}; border-radius: 8px; background: {{dr.scanBg}}; box-shadow: 0 1px 2px rgba(10,13,18,0.05); font: inherit; font-size: 14px; color: var(--color-text-primary); transition: background-color 150ms linear, border-color 150ms linear">
+            <div class="pq-scan {{dr.scanCls}}">
+              <x-import component-from-global-scope="UntitledUI.Input" size="md" icon="{{ic.Scan}}" icon-class-name="text-fg-brand-primary" aria-label="Scan or type a tracking number" placeholder="Ready to scan, or type a tracking number" value="{{dr.scanQ}}" on-change="{{dr.onScan}}" on-key-down="{{dr.onScanKey}}"></x-import>
             </div>
             <!-- Prototype only: dev-tools control standing in for the scan gun -->
             <sc-if value="{{dr.simOpen}}" hint-placeholder-val="{{false}}">
@@ -792,7 +800,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             <div role="list" aria-label="{{grp.aria}}" style="display: flex; flex-direction: column; border: 1px solid var(--color-border-secondary); border-radius: 12px; overflow: hidden; background: var(--color-bg-primary)">
             <sc-for list="{{grp.items}}" as="it" hint-placeholder-count="2">
               <sc-if value="{{it.groupStart}}" hint-placeholder-val="{{false}}"><div role="presentation" class="text-xs font-semibold" style="padding: 8px 16px; background: var(--color-bg-secondary); border-top: 0; border-bottom: 1px solid var(--color-border-secondary); color: var(--color-text-secondary); display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; box-sizing: border-box">{{it.groupLabel}}<sc-if value="{{it.canRemoveGroup}}" hint-placeholder-val="{{false}}"><!-- Removing a whole student is a bigger action than undoing one scan, so it's a text link, not the same × as the item rows. -->
-<button type="button" class="grp-rm" aria-label="{{it.removeGroupLabel}}" title="{{it.removeGroupLabel}}" onClick="{{it.removeGroup}}">Remove</button></sc-if></div></sc-if>
+<button type="button" class="grp-rm" aria-label="{{it.removeGroupLabel}}" onClick="{{it.removeGroup}}">Remove</button></sc-if></div></sc-if>
               <div role="listitem" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px 8px 16px; box-sizing: border-box; border-top: {{it.rowBorder}}; background: {{it.rowBg}}">
                 <span style="display: flex; flex: 0 0 auto; color: {{it.icFg}}">
                   <sc-if value="{{it.got}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Icons.CheckCircle" class="size-5" aria-hidden="true"></x-import></sc-if>
@@ -800,7 +808,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
                   <sc-if value="{{it.todo}}" hint-placeholder-val="{{true}}"><span class="pq-manual" style="display: flex"><x-import component-from-global-scope="UntitledUI.Tooltip" title="Check manually" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset6}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="tertiary" size="xs" icon="{{ic.Package}}" aria-label="{{it.manualLabel}}" on-press="{{it.manual}}"></x-import></x-import></span></sc-if>
                 </span>
                 <div class="pq-rowopen" onClick="{{it.open}}" style="flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0">
-                  <span class="text-md font-semibold" style="color: {{it.shelfFg}}">Shelf {{it.shelf}}</span>
+                  <span class="text-md font-semibold" style="display: flex; align-items: center; gap: 8px; color: {{it.shelfFg}}"><span>Shelf {{it.shelf}}</span><sc-if value="{{it.staged}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="blue" size="sm">Staged</x-import></sc-if></span>
                   <span class="text-sm" style="color: var(--color-text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.desc}}<span style="font-weight: 500; color: var(--color-text-secondary)">{{it.trk}}</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)"> · {{it.state}}</span></span>
                   <sc-if value="{{it.hasNotes}}" hint-placeholder-val="{{false}}"><span class="text-sm" style="display: flex; align-items: center; gap: 4px; color: var(--color-text-tertiary)"><x-import component-from-global-scope="UntitledUI.Icons.MessageChatSquare" class="size-4" aria-hidden="true"></x-import>{{it.notesLabel}}</span></sc-if>
                 </div>
@@ -951,7 +959,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         </sc-if>
         <!-- Success beat (~0.6 s) before the drawer closes: same size as the button, success fill, check pops in. -->
         <sc-if value="{{dr.beatOn}}" hint-placeholder-val="{{false}}">
-          <span role="status" class="pq-picked text-sm font-semibold" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; background: var(--color-bg-success-solid); color: #ffffff"><span class="pq-picked-ic"><x-import component-from-global-scope="UntitledUI.Icons.CheckCircle" class="size-5"></x-import></span>Picked up</span>
+          <span role="status" class="pq-picked text-sm font-semibold" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; background: var(--color-bg-success-solid); color: var(--color-fg-white)"><span class="pq-picked-ic"><x-import component-from-global-scope="UntitledUI.Icons.CheckCircle" class="size-5"></x-import></span>Picked up</span>
         </sc-if>
       </div>
     </aside>
@@ -981,7 +989,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
       <div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px; display: flex; flex-direction: column; gap: 24px">
         <section aria-labelledby="cdv-items" style="display: flex; flex-direction: column; gap: 12px">
           <div style="display: flex; align-items: center; gap: 12px">
-            <span class="pq-step" aria-hidden="true" style="background: var(--color-brand-600); border: 1.5px solid var(--color-brand-600); color: #ffffff"><x-import component-from-global-scope="UntitledUI.Icons.Check" class="size-4"></x-import></span>
+            <span class="pq-step" aria-hidden="true" style="background: var(--color-brand-600); border: 1.5px solid var(--color-brand-600); color: var(--color-fg-white)"><x-import component-from-global-scope="UntitledUI.Icons.Check" class="size-4"></x-import></span>
             <h3 id="cdv-items" class="text-md font-semibold" style="margin: 0; flex: 1 1 auto; color: var(--color-text-primary)">Items</h3>
             <span class="text-sm font-medium" style="color: var(--color-text-tertiary); font-variant-numeric: tabular-nums">{{cdv.itemsProgress}}</span>
           </div>
@@ -1002,7 +1010,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         </section>
         <section aria-labelledby="cdv-id" style="display: flex; flex-direction: column; gap: 12px">
           <div style="display: flex; align-items: center; gap: 12px">
-            <span class="pq-step" aria-hidden="true" style="background: var(--color-brand-600); border: 1.5px solid var(--color-brand-600); color: #ffffff"><x-import component-from-global-scope="UntitledUI.Icons.Check" class="size-4"></x-import></span>
+            <span class="pq-step" aria-hidden="true" style="background: var(--color-brand-600); border: 1.5px solid var(--color-brand-600); color: var(--color-fg-white)"><x-import component-from-global-scope="UntitledUI.Icons.Check" class="size-4"></x-import></span>
             <h3 id="cdv-id" class="text-md font-semibold" style="margin: 0; flex: 1 1 auto; color: var(--color-text-primary)">Identity</h3>
           </div>
           <sc-if value="{{cdv.sigInk}}" hint-placeholder-val="{{true}}">
@@ -1249,6 +1257,8 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
       </sc-for>
       <span style="margin-top: 6px">Queue</span>
       <button type="button" class="uu-btn" aria-pressed="{{proto.qEmpty}}" style="display: flex; align-items: center; width: 100%; height: 26px; padding: 0 8px; border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer" onClick="{{proto.toggleQueue}}">{{proto.queueLabel}}</button>
+      <span style="margin-top: 6px">Runners</span>
+      <button type="button" class="uu-btn" data-tip="A runner on the phone stages the first student’s first 2 packages. Their row shows Staged; the drawer badges those items." style="display: flex; align-items: center; width: 100%; height: 26px; padding: 0 8px; border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer" onClick="{{proto.runStage}}">Runner stages next student’s packages</button>
       <span style="margin-top: 6px">Wait times</span>
       <sc-for list="{{proto.waits}}" as="w" hint-placeholder-count="3">
         <button type="button" class="uu-btn" aria-pressed="{{w.on}}" style="display: flex; align-items: center; width: 100%; height: 26px; padding: 0 8px; border: 1px solid #555; background: none; font: inherit; text-align: left; cursor: pointer" onClick="{{w.pick}}">{{w.label}}</button>
@@ -1355,7 +1365,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
   </sc-if>
   <!-- Toast: announcements, and completed pickups with Undo -->
   <sc-if value="{{toastOn}}" hint-placeholder-val="{{false}}">
-    <div role="status" aria-live="polite" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 12px 16px; box-sizing: border-box; border-radius: 12px; background: var(--color-bg-primary-solid); color: #ffffff; box-shadow: 0 20px 24px -4px rgba(10,13,18,0.08), 0 8px 8px -4px rgba(10,13,18,0.03)">
+    <div role="status" aria-live="polite" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 12px 16px; box-sizing: border-box; border-radius: 12px; background: var(--color-bg-primary-solid); color: var(--color-fg-white); box-shadow: 0 20px 24px -4px rgba(10,13,18,0.08), 0 8px 8px -4px rgba(10,13,18,0.03)">
       <sc-if value="{{toastIsAnn}}" hint-placeholder-val="{{true}}">
         <span style="display: flex; flex: 0 0 auto"><x-import component-from-global-scope="UntitledUI.Icons.VolumeMax" class="size-5"></x-import></span>
       </sc-if>
@@ -1391,16 +1401,16 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
         <span class="text-sm" style="color: rgba(255,255,255,0.8)">{{toastText}}</span>
       </span>
       <sc-if value="{{toastIsDone}}" hint-placeholder-val="{{false}}">
-        <button type="button" onClick="{{toastUndo}}" style="margin-left: 8px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #ffffff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Undo</button>
+        <button type="button" class="pq-toast-act text-sm font-semibold" onClick="{{toastUndo}}">Undo</button>
       </sc-if>
       <sc-if value="{{toastIsMoved}}" hint-placeholder-val="{{false}}">
-        <button type="button" onClick="{{toastMovedUndo}}" style="margin-left: 8px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #ffffff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Undo</button>
+        <button type="button" class="pq-toast-act text-sm font-semibold" onClick="{{toastMovedUndo}}">Undo</button>
       </sc-if>
       <sc-if value="{{toastIsUnscan}}" hint-placeholder-val="{{false}}">
-        <button type="button" onClick="{{toastUnscanUndo}}" style="margin-left: 8px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #ffffff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Undo</button>
+        <button type="button" class="pq-toast-act text-sm font-semibold" onClick="{{toastUnscanUndo}}">Undo</button>
       </sc-if>
       <sc-if value="{{toastIsReturned}}" hint-placeholder-val="{{false}}">
-        <button type="button" onClick="{{toastReturnedUndo}}" style="margin-left: 8px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #ffffff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Undo</button>
+        <button type="button" class="pq-toast-act text-sm font-semibold" onClick="{{toastReturnedUndo}}">Undo</button>
       </sc-if>
     </div>
   </sc-if>
@@ -1526,7 +1536,7 @@ class Component extends DCLogic {
       queue: [
         q('A102', 'Elena Petrova', '2037 4481', 1, 'A-01', 'Kiosk', 1180),
         q('A103', 'Daniel Reyes', '2041 8823', 2, 'B-12, B-13', 'App', 1122),
-        q('A104', 'Hannah Okafor', '2039 1170', 1, 'A-04', 'Kiosk', 842),
+        Object.assign(q('A104', 'Hannah Okafor', '2039 1170', 1, 'A-04', 'Kiosk', 842), { staged: [0] }), // sample: a runner already staged her first package
         q('A105', 'Marcus Bell', '2044 0391', 3, 'C-01 (oversize)', 'App', 611),
         q('A106', 'Grace Kim', '2040 7756', 1, 'A-09', 'App', 455),
         q('A107', 'Omar Haddad', '2042 3318', 2, 'B-03', 'Kiosk', 402),
@@ -1989,10 +1999,10 @@ class Component extends DCLogic {
     // Chloe Martin, Priya Natarajan, and new arrivals Ben Carter, Owen Price and Hana Sato.
     const NO_PHOTO_IDS = ['2041 8120', '2039 1170', '2044 0391', '2042 3318', '2045 2287', '2039 7741', '2042 0915', '2038 4471', '2042 7704', '2041 2209', '2043 8812', '2038 9934', '2039 4410'];
     // Sample photos (prototype only). Picked from the Student ID so each student keeps the same photo everywhere.
-    const PHOTOS_M = ['assets/1c45a13cc2a3b67d41d9940f677eb097.jpg', 'assets/651a843b5e006b6f9534d9af40da9bc1.jpg'];
-    const PHOTOS_F = ['assets/8e6da18d903bcc0ce1395d8257228446.jpg', 'assets/826299d4e24b98a07f541450e51a7ab2.jpg', 'assets/5bf48db88195f676575c5f5a57498da6.jpg', 'assets/f783fd9e60abbca7f8c24337e16da876.jpg', 'assets/75c44bfa51f4473b83814ddc62bfc905.jpg', 'assets/da9214a0df326acad192cd429695521c.jpg', 'assets/fa149e1f28d271568519c33102e3c891.jpg', 'assets/0e31fb0f182b37e50b8e8334776893b7.jpg', 'assets/0b2691c3cced059b2a4e9bfe175f4291.jpg'];
+    const PHOTOS_M = ['/_blob/1c45a13cc2a3b67d41d9940f677eb097', '/_blob/651a843b5e006b6f9534d9af40da9bc1'];
+    const PHOTOS_F = ['/_blob/8e6da18d903bcc0ce1395d8257228446', '/_blob/826299d4e24b98a07f541450e51a7ab2', '/_blob/5bf48db88195f676575c5f5a57498da6', '/_blob/f783fd9e60abbca7f8c24337e16da876', '/_blob/75c44bfa51f4473b83814ddc62bfc905', '/_blob/da9214a0df326acad192cd429695521c', '/_blob/fa149e1f28d271568519c33102e3c891', '/_blob/0e31fb0f182b37e50b8e8334776893b7', '/_blob/0b2691c3cced059b2a4e9bfe175f4291'];
     // Students with their own sample photo (same image on the mobile Pickup Queue).
-    const PHOTO_BY_ID = { '2040 7756': 'assets/b8811b10212451aaed315ba62fd55e4c.jpg' }; // Grace Kim
+    const PHOTO_BY_ID = { '2040 7756': '/_blob/b8811b10212451aaed315ba62fd55e4c' }; // Grace Kim
     const M_NAMES = ['Daniel', 'Aaron', 'Lucas', 'Tyler', 'Malik', 'Diego', 'Kevin', 'Leo', 'Sam', 'Jordan', 'Brian', 'Devin', 'Marcus', 'Omar', 'Ethan', 'Owen', 'Ben'];
     const photoOf = (sid, name) => {
       if (!sid) return undefined;
@@ -2201,8 +2211,7 @@ class Component extends DCLogic {
       };
     };
     const dr = {
-      scanBg: st.scanFlash ? 'var(--color-brand-25)' : 'var(--color-bg-primary)',
-      scanBorder: st.scanFlash ? 'var(--color-brand-300)' : 'var(--color-border-primary)',
+      scanCls: st.scanFlash ? 'on' : '',
       open: !!drItem,
       hasSel: !!(drItem && KSEL[drItem.id]), selText: drItem && KSEL[drItem.id] ? drItem.name.split(' ')[0] + ' chose to pick up ' + drItem.pk + ' of ' + KSEL[drItem.id] + ' packages at the kiosk. The other ' + (KSEL[drItem.id] - drItem.pk) + (KSEL[drItem.id] - drItem.pk === 1 ? ' stays' : ' stay') + ' on the shelf for another day, so they aren’t listed here.' : '',
       // Closing the drawer clears progress: checked items, signature, skip reason and printed time.
@@ -2253,7 +2262,7 @@ class Component extends DCLogic {
       scanMsgOn: !!st.scanMsg,
       scanMsg: st.scanMsg || '',
       onScan: (e) => {
-        const v = e.target.value;
+        const v = e && e.target ? e.target.value : String(e == null ? '' : e);
         const key = v.replace(/\s+/g, '').toUpperCase();
         // Typed fallback: only the full tracking number counts, same as a scan. It matches the moment the last character is typed.
         const known = servingAll.concat(queue).some((p) => itemsFor(p).some((t) => t.tracking.replace(/\s+/g, '').toUpperCase() === key));
@@ -2284,6 +2293,7 @@ class Component extends DCLogic {
         if (other) flashScan(itemsFor(other)[0].tracking);
       },
       items: drItems.map((t, i) => ({
+        staged: !!(drItem && drItem.staged && drItem.staged.indexOf(i) >= 0),
         open: () => { if (drItem) this.setState({ iv: { src: 'dr', id: drItem.id, i, view: 'item' } }); },
         // Sample: the first package of every pickup has notes from the mailroom (same text as the student app).
         hasNotes: i === 0, notesLabel: '2 notes',
@@ -2545,10 +2555,9 @@ class Component extends DCLogic {
         compSel: tab === 'completed',
         toQueue: () => this.setState({ tab: 'queue', qQueue: '', qComp: '' }),
         toComp: () => this.setState({ tab: 'completed', qQueue: '', qComp: '', compRange: null, compDraft: null }),
-        queueColor: tab === 'queue' ? accent : muted,
-        compColor: tab === 'completed' ? accent : muted,
-        queueLine: tab === 'queue' ? line : 'transparent',
-        compLine: tab === 'completed' ? line : 'transparent'
+        key: tab === 'completed' ? 'completed' : 'queue',
+        onSel: (k) => { if (k === 'completed') { if (this.state.tab !== 'completed') this.setState({ tab: 'completed', qQueue: '', qComp: '', compRange: null, compDraft: null }); } else if (this.state.tab !== 'queue') this.setState({ tab: 'queue', qQueue: '', qComp: '' }); },
+        items: [{ id: 'queue', label: 'Checked in', badge: String(queue.length) }, { id: 'completed', label: 'Completed', badge: String(completedAll.length) }]
       },
       hasServing: serving.length > 0,
       noServing: serving.length === 0 && !noWin,
@@ -2556,7 +2565,7 @@ class Component extends DCLogic {
         ticket: x.id, photo: photoOf(x.sid, x.name), initials: initialsOf(x.name),
         hasPhoto: !!photoOf(x.sid, x.name), noPhoto: !photoOf(x.sid, x.name),
         name: x.name,
-        sid: x.sid, guest: !!x.guest, idLine: x.guest ? (x.email || '') : 'Student ID ' + x.sid, shelfLine: (x.guest && !PROXY[x.id]) ? '' : ' · Shelf ' + rowShelf(x),
+        sid: x.sid, guest: !!x.guest, idLine: x.guest ? (x.email || '') : 'Student ID ' + x.sid, shelfLine: (x.guest && !PROXY[x.id]) ? '' : ' · ' + (x.staged && x.staged.length ? 'Staged' : 'Shelf ' + rowShelf(x)),
         // Short, like the Checked in table's badge, so the line under the name stays on one row.
         via: x.via === 'Staff' ? 'Staff' : (x.via === 'ID scan' ? 'ID scan' : (x.via === 'App' ? 'App' : 'Kiosk')),
         pkLabel: rowPk(x) || pkSel(x), hasSel: !!KSEL[x.id], selNote: selNote(x),
@@ -2600,7 +2609,7 @@ class Component extends DCLogic {
           pos: String(i + 1),
           ticket: q.id, photo: photoOf(q.sid, q.name), initials: initialsOf(q.name),
           name: q.name,
-          sid: q.sid, guest: !!q.guest, idLine: q.guest ? (q.email || '') : 'Student ID ' + q.sid, shelfLine: (q.guest && !PROXY[q.id]) ? '' : 'Shelf ' + rowShelf(q),
+          sid: q.sid, guest: !!q.guest, idLine: q.guest ? (q.email || '') : 'Student ID ' + q.sid, shelfLine: (q.guest && !PROXY[q.id]) ? '' : (q.staged && q.staged.length ? 'Staged' : 'Shelf ' + rowShelf(q)),
           isNext: i === 0,
           pkLabel: rowPk(q) || pkSel(q),
           shelf: rowShelf(q),
@@ -2733,10 +2742,10 @@ class Component extends DCLogic {
         }).sort((a, b) => (a.rank - b.rank) || a.i - b.i)
       },
       qQueue: qQueue, qQueueSet: !!qQueue, qQueueTrim: qQueue.trim(),
-      onQQueue: (e) => this.setState({ qQueue: e.target.value }),
+      onQQueue: (e) => this.setState({ qQueue: ((e) => (e && e.target ? e.target.value : String(e == null ? '' : e)))(e) }),
       clearQQueue: () => this.setState({ qQueue: '' }),
       qComp: qComp, qCompSet: !!qComp,
-      onQComp: (e) => this.setState({ qComp: e.target.value }),
+      onQComp: (e) => this.setState({ qComp: ((e) => (e && e.target ? e.target.value : String(e == null ? '' : e)))(e) }),
       clearQComp: () => this.setState({ qComp: '' }),
       queueNoMatch: queue.length > 0 && !!nqQ && !queue.some((q) => matches(nqQ, q)),
       completed: completed.map((c) => ({
@@ -2859,7 +2868,7 @@ class Component extends DCLogic {
       walkFromSearch: () => { try { window.scrollTo({ top: Math.max(0, (this._queueEl ? this._queueEl.getBoundingClientRect().top + window.scrollY - 64 : 0)), behavior: 'smooth' }); } catch (e) {} this.setState({ walkOpen: true, walkQ: (this.state.qQueue || '').trim() }); },
       closeWalk: () => this.setState({ walkOpen: false }),
       walkQ: walkQ,
-      onWalkQ: (e) => this.setState({ walkQ: e.target.value }),
+      onWalkQ: (e) => this.setState({ walkQ: ((e) => (e && e.target ? e.target.value : String(e == null ? '' : e)))(e) }),
       // Search first: nothing is listed until the operator types a name or ID.
       walkHint: !wq,
       noWalk: !!wq && walk.length === 0 && walkInLine.length === 0,
@@ -2995,6 +3004,8 @@ class Component extends DCLogic {
         })),
         qEmpty: !!sh.arrivalsPaused,
         queueLabel: sh.arrivalsPaused ? 'Refill the queue (resume check-ins)' : 'Empty the check-in queue',
+        // Runners work from the phone app; this stands in for one staging the first student's first 2 packages.
+        runStage: () => { const f = (this.sharedRead().queue || [])[0]; if (!f) return; this.sharedUpdate((x) => { const g = x.queue.find((v) => v.id === f.id); if (g) g.staged = [0, 1].slice(0, Math.min(2, g.pk || 1)); }); this.setState({ protoOpen: false, toast: { kind: 'saved', title: 'Packages staged', text: 'A runner staged ' + f.name + '’s packages (' + f.id + ')' } }); },
         toggleQueue: () => {
           this.sharedUpdate((x) => {
             if (x.arrivalsPaused) { x.queue = (x.queueBackup || []).concat(x.queue); x.queueBackup = null; x.arrivalsPaused = false; x.lastSimAt = Date.now(); }
@@ -3015,7 +3026,7 @@ class Component extends DCLogic {
         try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
         const top = el.getBoundingClientRect().top + (window.scrollY || 0) - 52 - 12;
         try { window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, Math.max(0, top)); }
-        setTimeout(() => { if (this._compTabEl) { try { this._compTabEl.focus({ preventScroll: true }); } catch (e) {} } }, 0);
+        setTimeout(() => { const t = document.querySelector('[role="tab"][data-key="completed"]') || this._compTabEl; if (t) { try { t.focus({ preventScroll: true }); } catch (e) {} } }, 0);
       },
       toastUndo: () => { if (this.state.toast && this.state.toast.id) undoComplete(this.state.toast.id); },
       toastTitle: st.toast ? st.toast.title : '',
