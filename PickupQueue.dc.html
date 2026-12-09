@@ -367,7 +367,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
                     <button type="button" class="name-btn text-xl font-semibold" onClick="{{s.open}}" aria-label="Open pickup for {{s.name}}" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%">{{s.name}}</button><sc-if value="{{s.guest}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="gray" size="sm">Guest</x-import></sc-if>
                   </div>
                   <div class="text-sm" style="display: flex; flex-wrap: wrap; column-gap: 20px; row-gap: 4px; color: var(--color-text-tertiary)">
-                    <span style="display: inline-flex; align-items: center; gap: 6px"><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Package" class="size-4"></x-import></span><span style="font-weight: 500; color: var(--color-text-primary)">{{s.pkLabel}}</span>{{s.shelfLine}}</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px"><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Package" class="size-4"></x-import></span><span style="font-weight: 500; color: var(--color-text-primary)">{{s.pkLabel}}</span>{{s.shelfLine}}<sc-if value="{{s.hasStaged}}" hint-placeholder-val="{{false}}"><span style="display: flex; margin-left: 2px"><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="blue" size="sm">{{s.stagedLbl}}</x-import></span></sc-if></span>
                     <span>{{s.idLine}}</span>
                     <span>{{s.via}}</span>
                   </div>
@@ -458,7 +458,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
                   <span class="text-xl font-bold" style="color: var(--color-text-primary); letter-spacing: 0.01em">{{rdy.ticket}}</span>
                   <span class="text-md font-semibold" style="color: var(--color-text-primary)">{{rdy.name}}</span><sc-if value="{{rdy.guest}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="gray" size="sm">Guest</x-import></sc-if>
                 </span>
-                <span class="text-sm" style="color: var(--color-text-tertiary)">{{rdy.idLine}} · {{rdy.pkLine}}</span>
+                <span style="display: flex; align-items: center; flex-wrap: wrap; column-gap: 8px; row-gap: 2px"><span class="text-sm" style="color: var(--color-text-tertiary)">{{rdy.idLine}} · {{rdy.pkLine}}</span><sc-if value="{{rdy.hasStaged}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="blue" size="sm">{{rdy.stagedLbl}}</x-import></sc-if></span>
               </div>
               <span style="display: flex">
                 <x-import component-from-global-scope="UntitledUI.Button" color="{{upNextColor}}" size="md" icon-trailing="{{ic.ArrowUp}}" on-press="{{serveNext}}">Serve next</x-import>
@@ -590,7 +590,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
                 </div>
                 <div role="cell" style="padding: 0 12px; display: flex; flex-direction: column; min-width: 0">
                   <span style="color: var(--color-text-primary)">{{r.pkLabel}}</span>
-                  <span class="text-xs" style="color: var(--color-text-tertiary)">{{r.shelfLine}}</span>
+                  <span style="display: flex; align-items: center; flex-wrap: wrap; column-gap: 6px; row-gap: 2px"><sc-if value="{{r.hasShelf}}" hint-placeholder-val="{{true}}"><span class="text-xs" style="color: var(--color-text-tertiary)">{{r.shelfLine}}</span></sc-if><sc-if value="{{r.hasStaged}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="blue" size="sm">{{r.stagedLbl}}</x-import></sc-if></span>
                 </div>
                 <div role="cell" style="padding: 0 12px"><x-import component-from-global-scope="UntitledUI.BadgeWithIcon" type="pill-color" color="gray" size="sm" icon-leading="{{r.viaIcon}}">{{r.via}}</x-import></div>
                 <div role="cell" style="padding: 0 12px; color: var(--color-text-tertiary)">{{r.checkedAt}}</div>
@@ -1539,15 +1539,15 @@ class Component extends DCLogic {
         q('A102', 'Elena Petrova', '2037 4481', 1, 'A-01', 'Kiosk', 1180),
         q('A103', 'Daniel Reyes', '2041 8823', 2, 'B-12, B-13', 'App', 1122),
         Object.assign(q('A104', 'Hannah Okafor', '2039 1170', 1, 'A-04', 'Kiosk', 842), { staged: [0] }), // sample: a runner already staged her first package
-        q('A105', 'Marcus Bell', '2044 0391', 3, 'C-01 (oversize)', 'App', 611),
+        Object.assign(q('A105', 'Marcus Bell', '2044 0391', 3, 'C-01 (oversize)', 'App', 611), { staged: [0, 1] }), // sample: staged by a runner
         q('A106', 'Grace Kim', '2040 7756', 1, 'A-09', 'App', 455),
         q('A107', 'Omar Haddad', '2042 3318', 2, 'B-03', 'Kiosk', 402),
-        q('A108', 'Sophia Martinez', '2043 9902', 1, 'A-11', 'App', 371),
+        Object.assign(q('A108', 'Sophia Martinez', '2043 9902', 1, 'A-11', 'App', 371), { staged: [0] }), // sample: staged by a runner
         q('A109', 'Aaron Whitfield', '2038 6604', 1, 'B-07', 'Kiosk', 333),
-        q('A110', 'Isabella Cruz', '2045 2287', 2, 'B-10', 'App', 290),
+        Object.assign(q('A110', 'Isabella Cruz', '2045 2287', 2, 'B-10', 'App', 290), { staged: [0, 1] }), // sample: staged by a runner
         q('A111', 'Ethan Brooks', '2039 7741', 1, 'A-03', 'Kiosk', 251),
         q('A112', 'Fatima Ali', '2042 0915', 1, 'A-12', 'App', 214),
-        q('A113', 'Lucas Romero', '2040 6638', 3, 'C-02 (oversize)', 'App', 176),
+        Object.assign(q('A113', 'Lucas Romero', '2040 6638', 3, 'C-02 (oversize)', 'App', 176), { staged: [0, 1, 2] }), // sample: staged by a runner
         q('A114', 'Nina Kowalski', '2043 1206', 1, 'A-08', 'Kiosk', 140),
         q('A115', 'Tyler Nguyen', '2044 9953', 2, 'B-05', 'App', 102),
         q('A116', 'Zoe Bennett', '2038 4471', 1, 'A-15', 'App', 66),
@@ -2028,6 +2028,10 @@ class Component extends DCLogic {
     // Row packages and shelves include everyone's packages for a proxy pickup.
     const rowPk = (x) => PROXY[x.id] ? pk(itemsFor(x).length) : null;
     const rowShelf = (x) => PROXY[x.id] ? itemsFor(x).map((t) => t.shelf).filter((v, k, a) => a.indexOf(v) === k).sort().join(', ') : x.shelf;
+    // Staging (same as mobile): a blue badge with the count ("1 staged", "3 staged") after the shelf line; the shelf line always lists all shelves.
+    const stagedN = (x) => (x.staged || []).length;
+    const stagedLbl = (x) => (stagedN(x) ? stagedN(x) + ' staged' : '');
+    const restShelf = (x) => rowShelf(x);
     const itemsFor0 = (p) => {
       const h = parseInt(String(p.id).replace(/\D/g, ''), 10) || 0;
       const shelves = String(p.shelf).split(',').map((x) => x.trim());
@@ -2567,7 +2571,7 @@ class Component extends DCLogic {
         ticket: x.id, photo: photoOf(x.sid, x.name), initials: initialsOf(x.name),
         hasPhoto: !!photoOf(x.sid, x.name), noPhoto: !photoOf(x.sid, x.name),
         name: x.name,
-        sid: x.sid, guest: !!x.guest, idLine: x.guest ? (x.email || '') : 'Student ID ' + x.sid, shelfLine: (x.guest && !PROXY[x.id]) ? '' : ' · ' + (x.staged && x.staged.length ? 'Staged' : 'Shelf ' + rowShelf(x)),
+        sid: x.sid, guest: !!x.guest, idLine: x.guest ? (x.email || '') : 'Student ID ' + x.sid, shelfLine: (x.guest && !PROXY[x.id]) || !restShelf(x) ? '' : ' · Shelf ' + restShelf(x), hasStaged: !!stagedN(x), stagedLbl: stagedLbl(x),
         // Short, like the Checked in table's badge, so the line under the name stays on one row.
         via: x.via === 'Staff' ? 'Staff' : (x.via === 'ID scan' ? 'ID scan' : (x.via === 'App' ? 'App' : 'Kiosk')),
         pkLabel: rowPk(x) || pkSel(x), hasSel: !!KSEL[x.id], selNote: selNote(x),
@@ -2611,7 +2615,7 @@ class Component extends DCLogic {
           pos: String(i + 1),
           ticket: q.id, photo: photoOf(q.sid, q.name), initials: initialsOf(q.name),
           name: q.name,
-          sid: q.sid, guest: !!q.guest, idLine: q.guest ? (q.email || '') : 'Student ID ' + q.sid, shelfLine: (q.guest && !PROXY[q.id]) ? '' : (q.staged && q.staged.length ? 'Staged' : 'Shelf ' + rowShelf(q)),
+          sid: q.sid, guest: !!q.guest, idLine: q.guest ? (q.email || '') : 'Student ID ' + q.sid, shelfLine: (q.guest && !PROXY[q.id]) || !restShelf(q) ? '' : 'Shelf ' + restShelf(q), hasStaged: !!stagedN(q), stagedLbl: stagedLbl(q), hasShelf: !((q.guest && !PROXY[q.id]) || !restShelf(q)),
           isNext: i === 0,
           pkLabel: rowPk(q) || pkSel(q),
           shelf: rowShelf(q),
@@ -2682,7 +2686,7 @@ class Component extends DCLogic {
           hasNext: !!nx, noNext: !nx, inCls: st.servedAt ? 'pq-up-in' : '',
           ticket: nx ? nx.id : '', name: nx ? fl(nx.name) : '',
           waitLabel: nx ? mmss(secs(nx.at)) : '', waitColor: nx ? waitColor(secs(nx.at)) : 'gray',
-          pkLine: nx ? (rowPk(nx) || pk(nx.pk)) : '',
+          pkLine: nx ? (rowPk(nx) || pk(nx.pk)) : '', hasStaged: !!(nx && stagedN(nx)), stagedLbl: nx ? stagedLbl(nx) : '',
           guest: !!(nx && nx.guest), idLine: nx ? (nx.guest ? 'Guest' : 'Student ID ' + nx.sid) : '',
           sid: nx ? nx.sid : '', photoSrc: nx ? photoOf(nx.sid, nx.name) : undefined, no: false,
           hasPhoto: !!photo, noPhoto: !!nx && !photo, photo: photo,
