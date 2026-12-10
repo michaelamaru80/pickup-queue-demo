@@ -1103,7 +1103,7 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             <div style="display: flex; align-items: center; gap: 16px">
               <span class="pq-thumb" aria-hidden="true" style="width: 48px; height: 48px"><x-import component-from-global-scope="UntitledUI.Icons.Package" class="size-6"></x-import></span>
               <h2 class="text-display-xs font-semibold" style="flex: 1 1 auto; min-width: 0; margin: 0; color: var(--color-text-primary)">{{iv.sender}}</h2>
-              <x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="brand" size="md">{{iv.status}}</x-import>
+              <span style="flex: 0 0 auto; display: flex; align-items: center; gap: 8px"><sc-if value="{{iv.shOn}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="warning" size="md">{{iv.sh}}</x-import></sc-if><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="brand" size="md">{{iv.status}}</x-import></span>
             </div>
             <div class="text-sm" style="display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary)">
               <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.MarkerPin01" class="size-5" aria-hidden="true"></x-import></span>
@@ -1121,15 +1121,31 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
               <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
             </button>
           </sc-if>
+          <!-- Details: the web app's groups (Item first for pickup). Item details and Sender details have an edit pencil
+               (the web app has one; the edit flow isn't designed yet). -->
+          <sc-for list="{{iv.groups}}" as="g" hint-placeholder-count="4">
           <div style="display: flex; flex-direction: column; gap: 8px">
-            <h3 class="text-sm font-semibold" style="margin: 0; color: var(--color-text-tertiary)">Details</h3>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: {{g.labelH}}; margin-top: {{g.labelPull}}">
+              <h3 class="text-sm font-semibold" style="margin: 0; color: var(--color-text-tertiary)">{{g.title}}</h3>
+              <sc-if value="{{g.edit}}" hint-placeholder-val="{{false}}">
+                <x-import component-from-global-scope="UntitledUI.Tooltip" title="Edit {{g.lower}}" placement="top" arrow="{{yes}}" delay="{{tooltipDelay}}" offset="{{tipOffset6}}"><x-import component-from-global-scope="UntitledUI.ButtonUtility" color="tertiary" size="sm" icon="{{ic.Edit01}}" aria-label="Edit {{g.lower}}" on-press="{{g.onEdit}}"></x-import></x-import>
+              </sc-if>
+            </div>
             <div style="display: flex; flex-direction: column; margin: 0 -24px; border-top: 1px solid var(--color-border-secondary)">
-              <sc-for list="{{iv.facts}}" as="f" hint-placeholder-count="3">
-                <div class="pq-orow text-sm"><span style="width: 96px; flex: 0 0 96px; color: var(--color-text-tertiary)">{{f.k}}</span><span style="flex: 1 1 auto; font-weight: 500; color: var(--color-text-primary)">{{f.v}}</span></div>
+              <sc-for list="{{g.rows}}" as="f" hint-placeholder-count="3">
+                <sc-if value="{{f.plain}}" hint-placeholder-val="{{true}}">
+                  <div class="pq-orow text-sm"><span style="width: 128px; flex: 0 0 128px; color: var(--color-text-tertiary)">{{f.k}}</span><span style="flex: 1 1 auto; min-width: 0; font-weight: 500; color: var(--color-text-primary); overflow-wrap: anywhere">{{f.v}}</span></div>
+                </sc-if>
+                <sc-if value="{{f.badge}}" hint-placeholder-val="{{false}}">
+                  <div class="pq-orow text-sm"><span style="width: 128px; flex: 0 0 128px; color: var(--color-text-tertiary)">{{f.k}}</span><span style="flex: 1 1 auto; display: flex"><x-import component-from-global-scope="UntitledUI.Badge" type="pill-color" color="success" size="sm">{{f.v}}</x-import></span></div>
+                </sc-if>
+                <sc-if value="{{f.trk}}" hint-placeholder-val="{{false}}">
+                  <button type="button" class="pq-orow text-sm" onClick="{{iv.copy}}" aria-label="Copy tracking number {{iv.tracking}}"><span style="width: 128px; flex: 0 0 128px; color: var(--color-text-tertiary)">Tracking</span><span style="flex: 1 1 auto; min-width: 0; font-weight: 500; color: var(--color-text-primary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere">{{iv.tracking}}</span><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Copy01" class="size-5" aria-hidden="true"></x-import></span></button>
+                </sc-if>
               </sc-for>
-              <button type="button" class="pq-orow text-sm" onClick="{{iv.copy}}" aria-label="Copy tracking number {{iv.tracking}}"><span style="width: 96px; flex: 0 0 96px; color: var(--color-text-tertiary)">Tracking</span><span style="flex: 1 1 auto; min-width: 0; font-weight: 500; color: var(--color-text-primary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere">{{iv.tracking}}</span><span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.Copy01" class="size-5" aria-hidden="true"></x-import></span></button>
             </div>
           </div>
+          </sc-for>
           <button type="button" class="pq-orow" onClick="{{iv.toPhoto}}" style="margin: -8px -24px 0; width: calc(100% + 48px); border-bottom: 0; padding-top: 8px; padding-bottom: 8px; gap: 16px">
             <span class="pq-thumb" style="width: 64px; height: 64px"><x-import component-from-global-scope="UntitledUI.Icons.Image01" class="size-6" aria-hidden="true"></x-import><span aria-hidden="true" style="position: absolute; right: 4px; bottom: 4px; width: 20px; height: 20px; border-radius: 9999px; background: var(--color-bg-primary); box-shadow: var(--shadow-xs); display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary)"><x-import component-from-global-scope="UntitledUI.Icons.Expand06" class="size-3"></x-import></span></span>
             <span style="display: flex; flex-direction: column"><span class="text-md font-medium" style="color: var(--color-text-primary)">Package photo</span><span class="text-sm" style="color: var(--color-text-tertiary)">Taken when received · {{iv.receivedTime}}</span></span>
@@ -2194,6 +2210,26 @@ class Component extends DCLogic {
         hasNotes ? [nt(notes[1])] : [],
         done ? [ev('pkg', 'Picked up', clock(done.doneAt), footName(done.win), true)] : []
       ));
+      // Item details groups: same fields and labels as the web app's Item summary › Details (Item first for pickup).
+      // Sample data, made up per item from its size and tracking number.
+      const isEnv = /envelope/i.test(t.size), isMailer = /mailer/i.test(t.size);
+      const itemType = isEnv ? 'Envelope' : isMailer ? 'Padded mailer' : 'Box';
+      const DIMS = { 'Small box': '8x6x4 in.', 'Medium box': '12x10x8 in.', 'Large box': '18x14x12 in.', 'Large envelope': '15x12 in.', 'Envelope': '12x9 in.', 'Padded mailer': '13x10 in.' };
+      const LBS = { 'Small box': '2 lbs', 'Medium box': '4 lbs', 'Large box': '9 lbs', 'Large envelope': '0.5 lbs', 'Envelope': '0.5 lbs', 'Padded mailer': '0.8 lbs' };
+      const ADDR = { 'Patagonia': 'Reno, NV 89523', 'Amazon': 'Not available', 'Target': 'Minneapolis, MN 55403', 'Apple': 'Elk Grove, CA 95758', 'Warby Parker': 'New York, NY 10013', 'Chewy': 'Dania Beach, FL 33004', 'Best Buy': 'Richfield, MN 55423', 'Etsy': 'Not available' };
+      const sh = hasNotes ? 'Fragile' : 'No exceptions';
+      const rName = t.owner || base.name;
+      const rEmail = rName.toLowerCase().replace(/[^a-z ]/g, '').trim().replace(/\s+/g, '.') + '@hollis.edu';
+      const rPhone = '+1617555' + String(1000 + (h * 37) % 9000);
+      const dead = () => { this.setState({ toast: { kind: 'dead', title: 'Not part of this prototype', text: 'Editing item details isn’t designed yet.' } }); this.later(() => { if (this.state.toast && this.state.toast.kind === 'dead') this.setState({ toast: null }); }, 3000); };
+      const row = (k, v, more) => Object.assign({ k, v, plain: true, badge: false, trk: false }, more || {});
+      const grp = (title, edit, rows) => ({ title, lower: title.toLowerCase(), edit, labelH: edit ? '36px' : '0', labelPull: edit ? '-8px' : '0', onEdit: dead, rows: rows.map((r) => row(r[0], r[1], r[2])) });
+      const groups = [
+        grp('Item details', true, [['Carrier', t.carrier], ['Item type', itemType], ['Special handling', sh], ['Dimensions', DIMS[t.size] || 'Not available'], ['Weight', LBS[t.size] || 'Not available'], ['Arrived', 'Oct 18 · 9:32 AM'], ['Tracking', '', { plain: false, trk: true }]]),
+        grp('Sender details', true, [['Sender name', sender], ['Sender address', ADDR[sender] || 'Not available']]),
+        grp('Recipient details', false, [['Recipient', rName], ['Recipient email', rEmail], ['Recipient phone', rPhone]]),
+        grp('Delivery details', false, [['Scheduled delivery', 'Oct 18'], ['Service point', '3110'], ['SLA', 'Oct 25', { plain: false, badge: true }]])
+      ];
       const go = (view) => this.setState({ iv: Object.assign({}, S, { view }) });
       const v = S.view || 'item';
       return {
@@ -2206,7 +2242,7 @@ class Component extends DCLogic {
         sender, status: done ? 'Picked up' : 'Ready for pickup', shelf: t.shelf,
         hasNotes, notes, lastNote: hasNotes ? notes[notes.length - 1].text : '', notesMeta: 'Oct 18, 9:50 AM · ' + notes.length + ' notes', noteDay: 'Oct 18',
         entries,
-        facts: [{ k: 'Carrier', v: t.carrier }, { k: 'Size', v: t.size }, { k: 'Arrived', v: 'Oct 18 · 9:32 AM' }],
+        groups, sh, shOn: sh !== 'No exceptions',
         tracking: t.tracking, receivedTime: '9:32 AM', receivedFull: 'Oct 18, 9:32 AM',
         toNotes: () => go('notes'), toPhoto: () => go('photo'),
         copy: () => {
