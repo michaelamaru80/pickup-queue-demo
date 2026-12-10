@@ -1121,6 +1121,16 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
               <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
             </button>
           </sc-if>
+          <!-- Activity summary card (same as Notes; same as the mobile app): the current status, full timeline one click away. -->
+          <button type="button" class="pq-icard" onClick="{{iv.toAct}}">
+            <span class="pq-circ on"><x-import component-from-global-scope="UntitledUI.Icons.Check" class="size-4" aria-hidden="true"></x-import></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+              <span class="text-md font-semibold" style="color: var(--color-text-primary)">Activity</span>
+              <span class="text-sm" style="color: var(--color-text-secondary)">{{iv.curLine}}</span>
+              <span class="text-sm" style="margin-top: 4px; color: var(--color-text-tertiary)">{{iv.curMeta}}</span>
+            </span>
+            <span style="display: flex; color: var(--color-fg-quaternary)"><x-import component-from-global-scope="UntitledUI.Icons.ChevronRight" class="size-5" aria-hidden="true"></x-import></span>
+          </button>
           <!-- Details: the web app's groups (Item first for pickup). Item details and Sender details have an edit pencil
                (the web app has one; the edit flow isn't designed yet). -->
           <sc-for list="{{iv.groups}}" as="g" hint-placeholder-count="4">
@@ -1150,10 +1160,13 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
             <span class="pq-thumb" style="width: 64px; height: 64px"><x-import component-from-global-scope="UntitledUI.Icons.Image01" class="size-6" aria-hidden="true"></x-import><span aria-hidden="true" style="position: absolute; right: 4px; bottom: 4px; width: 20px; height: 20px; border-radius: 9999px; background: var(--color-bg-primary); box-shadow: var(--shadow-xs); display: flex; align-items: center; justify-content: center; color: var(--color-fg-secondary)"><x-import component-from-global-scope="UntitledUI.Icons.Expand06" class="size-3"></x-import></span></span>
             <span style="display: flex; flex-direction: column"><span class="text-md font-medium" style="color: var(--color-text-primary)">Package photo</span><span class="text-sm" style="color: var(--color-text-tertiary)">Taken when received · {{iv.receivedTime}}</span></span>
           </button>
-          <div style="display: flex; flex-direction: column; gap: 12px">
-            <h3 class="text-sm font-semibold" style="margin: 0; color: var(--color-text-tertiary)">Activity</h3>
-            <!-- Activity timeline: one style for item details and pickup details. Newest first, 32pt icon circles,
-                 title over a "time · detail" line, notes in gray boxes; the entry that is the current status is green. -->
+        </div>
+        </sc-if>
+
+
+        <!-- 2. Activity: the full timeline, newest first; opened from the Activity card (same as the mobile app). -->
+        <sc-if value="{{iv.isAct}}" hint-placeholder-val="{{false}}">
+        <div class="pq-view">
             <div role="list" aria-label="Item activity" style="display: flex; flex-direction: column">
               <sc-for list="{{iv.entries}}" as="st" hint-placeholder-count="4">
               <div role="listitem" style="display: flex; gap: 12px">
@@ -1191,10 +1204,8 @@ a{color:var(--color-text-brand-secondary)}a:hover{color:var(--color-text-brand-s
               </div>
               </sc-for>
             </div>
-          </div>
         </div>
         </sc-if>
-
 
         <!-- 3. Notes: chat-style, oldest to newest. Space at the bottom is kept for a future "Message the mailroom" box (not built). -->
         <sc-if value="{{iv.isNotes}}" hint-placeholder-val="{{false}}">
@@ -2233,8 +2244,10 @@ class Component extends DCLogic {
       const go = (view) => this.setState({ iv: Object.assign({}, S, { view }) });
       const v = S.view || 'item';
       return {
-        on: true, off: false, isItem: v === 'item', isNotes: v === 'notes', isPhoto: v === 'photo', isSub: v !== 'item',
-        title: v === 'notes' ? 'Notes' : 'Package photo',
+        on: true, off: false, isItem: v === 'item', isNotes: v === 'notes', isPhoto: v === 'photo', isAct: v === 'activity', isSub: v !== 'item',
+        title: v === 'notes' ? 'Notes' : v === 'activity' ? 'Activity' : 'Package photo',
+        curLine: (entries.find((e) => e.cls === 'on') || entries[0] || {}).title || '',
+        curMeta: ((entries.find((e) => e.cls === 'on') || entries[0] || {}).meta || '').split(' · ').slice(0, 2).join(' · ') + ' · ' + entries.length + ' updates',
         context: base.id + ' · ' + base.name,
         backLabel: v === 'item' ? (S.src === 'cd' ? 'Back to pickup details' : 'Back to the pickup') : 'Back to item details',
         back: () => this.setState({ iv: v === 'item' ? null : Object.assign({}, S, { view: 'item' }) }),
@@ -2244,7 +2257,7 @@ class Component extends DCLogic {
         entries,
         groups, sh, shOn: sh !== 'No exceptions',
         tracking: t.tracking, receivedTime: '9:32 AM', receivedFull: 'Oct 18, 9:32 AM',
-        toNotes: () => go('notes'), toPhoto: () => go('photo'),
+        toNotes: () => go('notes'), toPhoto: () => go('photo'), toAct: () => go('activity'),
         copy: () => {
           try { navigator.clipboard && navigator.clipboard.writeText(String(t.tracking).replace(/\s/g, '')).catch(() => {}); } catch (e) {}
           this.setState({ toast: { kind: 'copied', title: 'Tracking number copied', text: trk(t.tracking) } });
